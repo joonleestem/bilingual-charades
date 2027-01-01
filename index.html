@@ -1678,6 +1678,46 @@
       transform: scale(0.98);
     }
 
+    .qr-tabs {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .qr-tabs .seg-btn {
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .qr-summary-badge {
+      width: 100%;
+      background: var(--marigold-soft);
+      border: 1px solid rgba(217, 146, 18, 0.35);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .qr-summary-badge.visible {
+      display: block;
+    }
+
+    .qr-modal-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .qr-modal-actions > * {
+      flex: 1;
+      min-width: 130px;
+    }
+
     @media (max-width: 440px) {
       .app-shell {
         padding: 12px 12px 22px;
@@ -1742,7 +1782,8 @@
           </div>
           <div class="resume-banner-actions">
             <button type="button" class="btn-primary" id="resume-game-btn" style="padding: 12px 18px; font-size: 0.94rem;" data-i18n="resumeSavedGame">Resume Game · Continuar</button>
-            <button type="button" class="btn-secondary" id="banner-new-game-btn" style="padding: 12px 18px; font-size: 0.94rem;" data-i18n="newGame">New Game · Nuevo Juego</button>
+            <button type="button" class="btn-secondary" id="banner-transfer-btn" style="padding: 12px 14px; font-size: 0.9rem;" data-i18n="transferGameShort">📲 Transfer · Transferir</button>
+            <button type="button" class="btn-secondary" id="banner-new-game-btn" style="padding: 12px 14px; font-size: 0.9rem;" data-i18n="newGame">New Game · Nuevo Juego</button>
           </div>
         </section>
 
@@ -1857,6 +1898,9 @@
             <button type="button" class="btn-primary" id="ready-go-btn" data-i18n="readyGo">
               I'm Ready — Show Word! · ¡Listo!
             </button>
+            <button type="button" class="btn-secondary" id="handoff-transfer-btn" data-i18n="transferToPhone">
+              📲 Transfer to Another Phone · Transferir Juego
+            </button>
             <button type="button" class="btn-secondary" id="handoff-back-btn" data-i18n="backSetup">
               Change Settings · Ajustes
             </button>
@@ -1942,6 +1986,7 @@
         <section class="panel" id="summary-standings-panel">
           <div class="panel-header">
             <h2 class="panel-title" data-i18n="scoreboardHeading">Scoreboard · Marcador</h2>
+            <button type="button" class="text-link" id="summary-transfer-btn" data-i18n="transferGameShort">📲 Transfer · Transferir</button>
           </div>
           <div class="standings-list" id="summary-standings"></div>
         </section>
@@ -2013,7 +2058,7 @@
     </div>
   </div>
 
-  <!-- MODAL: SHARE QR CODE -->
+  <!-- MODAL: SHARE & TRANSFER QR CODE -->
   <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
     <div class="modal-dialog">
       <div class="modal-head">
@@ -2021,16 +2066,26 @@
         <button type="button" class="icon-btn" data-close-modal="qr-modal" aria-label="Close">✕</button>
       </div>
       <div class="qr-modal-box">
+        <div class="qr-tabs" id="qr-tabs" role="tablist" aria-label="QR Code Mode">
+          <button type="button" class="seg-btn active" id="qr-tab-transfer" data-qr-tab="transfer" role="tab" data-i18n="qrTabTransfer">Transfer Game · Transferir</button>
+          <button type="button" class="seg-btn" id="qr-tab-app" data-qr-tab="app" role="tab" data-i18n="qrTabApp">Blank App · App Nueva</button>
+        </div>
+        <div class="qr-summary-badge" id="qr-summary-badge"></div>
         <div class="qr-large-frame" id="modal-qr-slot"></div>
-        <p style="font-size: 0.9rem; color: var(--ink-muted);" data-i18n="qrModalHint">
+        <p id="qr-modal-hint" style="font-size: 0.9rem; color: var(--ink-muted);" data-i18n="qrModalHint">
           Point any phone camera at this code to open ¡Charadas! · Apunta la cámara para abrir ¡Charadas!
         </p>
         <a class="qr-url-pill" id="qr-url-link" href="https://joonleestem.github.io/bilingual-charades/" target="_blank" rel="noopener noreferrer">
           https://joonleestem.github.io/bilingual-charades/
         </a>
-        <button type="button" class="btn-primary" id="modal-copy-link-btn" style="width: 100%; padding: 13px 20px; font-size: 0.95rem;" data-i18n="copyLink">
-          Copy Link · Copiar
-        </button>
+        <div class="qr-modal-actions">
+          <button type="button" class="btn-primary" id="modal-copy-link-btn" style="padding: 13px 16px; font-size: 0.93rem;" data-i18n="copyLink">
+            Copy Link · Copiar
+          </button>
+          <button type="button" class="btn-secondary" id="modal-native-share-btn" style="display: none; padding: 13px 16px; font-size: 0.93rem;" data-i18n="shareNative">
+            Share · Enviar
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2048,6 +2103,24 @@
       <div class="confirm-actions">
         <button type="button" class="btn-secondary" data-close-modal="new-game-modal" data-i18n="cancel">Cancel · Cancelar</button>
         <button type="button" class="btn-danger" id="confirm-new-game-btn" data-i18n="clearAndStartNew">Clear &amp; Start New · Borrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM INCOMING GAME TRANSFER -->
+  <div class="modal-backdrop" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal-dialog" style="max-width: 450px;">
+      <div class="modal-head">
+        <h2 id="import-modal-title" data-i18n="importModalTitle">Load Transferred Game? · ¿Cargar Juego?</h2>
+        <button type="button" class="icon-btn" data-close-modal="import-modal" aria-label="Close">✕</button>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--ink-muted); line-height: 1.5;" data-i18n="importModalBody">
+        You already have a game in progress on this device. Replace it with the transferred game below? · Ya tienes un juego guardado aquí. ¿Reemplazarlo con el juego transferido?
+      </p>
+      <div class="qr-summary-badge visible" id="import-preview-badge" style="margin-top: 12px;"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn-secondary" id="import-cancel-btn" data-i18n="keepCurrent">Keep Mine · Conservar</button>
+        <button type="button" class="btn-primary" id="import-confirm-btn" style="padding: 13px 18px; font-size: 0.94rem;" data-i18n="loadTransferred">Load Game · Cargar</button>
       </div>
     </div>
   </div>
@@ -2402,7 +2475,16 @@
         confirmNewGameTitle: { both: 'Start a New Game? · ¿Juego Nuevo?', en: 'Start a New Game?', es: '¿Empezar un Juego Nuevo?' },
         confirmNewGameBody:  { both: 'This will clear all saved scores, round progress, and reshuffle the deck. Custom words stay saved. · Esto borrará los puntos y el progreso guardado. Tus palabras propias se conservan.', en: 'This will clear all saved scores, round progress, and reshuffle the deck. Your custom words stay saved.', es: 'Esto borrará los puntos, el progreso guardado y mezclará la baraja. Tus palabras propias se conservan.' },
         cancel:            { both: 'Cancel · Cancelar', en: 'Cancel', es: 'Cancelar' },
-        clearAndStartNew:  { both: 'Clear & Start New · Borrar', en: 'Clear & Start New', es: 'Borrar y Empezar' }
+        clearAndStartNew:  { both: 'Clear & Start New · Borrar', en: 'Clear & Start New', es: 'Borrar y Empezar' },
+        transferGameShort: { both: '📲 Transfer · Transferir', en: '📲 Transfer', es: '📲 Transferir' },
+        transferToPhone:   { both: '📲 Transfer to Another Phone · Transferir Juego', en: '📲 Transfer to Another Phone', es: '📲 Transferir a Otro Teléfono' },
+        qrTabTransfer:     { both: 'Transfer Game · Transferir', en: 'Transfer Game', es: 'Transferir Juego' },
+        qrTabApp:          { both: 'Blank App · App Nueva', en: 'Blank App', es: 'App Nueva' },
+        shareNative:       { both: 'Share · Enviar', en: 'Share', es: 'Enviar' },
+        importModalTitle:  { both: 'Load Transferred Game? · ¿Cargar Juego?', en: 'Load Transferred Game?', es: '¿Cargar Juego Transferido?' },
+        importModalBody:   { both: 'You already have a game in progress on this device. Replace it with the transferred game below? · Ya tienes un juego guardado aquí. ¿Reemplazarlo con el juego transferido?', en: 'You already have a game in progress on this device. Replace it with the transferred game below?', es: 'Ya tienes un juego guardado en este teléfono. ¿Reemplazarlo con el juego transferido?' },
+        keepCurrent:       { both: 'Keep Mine · Conservar', en: 'Keep Mine', es: 'Conservar el Mío' },
+        loadTransferred:   { both: 'Load Game · Cargar', en: 'Load Transferred Game', es: 'Cargar Juego' }
       };
 
       const STORAGE_CUSTOM_KEY = 'charadas_bilingual_custom_v1';
@@ -3466,25 +3548,589 @@
         });
       }
 
-      function renderQrCodes() {
-        const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" role="img" aria-label="QR code for ${APP_URL}"><rect width="41" height="41" fill="#FFFFFF" rx="2"/><path fill="#1D1B18" d="${QR_PATH_D}"/></svg>`;
-        const setupSlot = document.getElementById('setup-qr-slot');
-        const modalSlot = document.getElementById('modal-qr-slot');
-        if (setupSlot) setupSlot.innerHTML = svgMarkup;
-        if (modalSlot) modalSlot.innerHTML = svgMarkup;
+      /* =====================================================================
+         SELF-CONTAINED QR CODE GENERATOR (ISO/IEC 18004, BYTE MODE, LEVEL L)
+         Supports QR Versions 1..20 (up to 858 bytes) with zero dependencies.
+         ===================================================================== */
+      const QR_SPEC_L = [
+        null,
+        [7,  1, 19,  0, 0,   []],
+        [10, 1, 34,  0, 0,   [6, 18]],
+        [15, 1, 55,  0, 0,   [6, 22]],
+        [20, 1, 80,  0, 0,   [6, 26]],
+        [26, 1, 108, 0, 0,   [6, 30]],
+        [18, 2, 68,  0, 0,   [6, 34]],
+        [20, 2, 78,  0, 0,   [6, 22, 38]],
+        [24, 2, 97,  0, 0,   [6, 24, 42]],
+        [30, 2, 116, 0, 0,   [6, 26, 46]],
+        [18, 2, 68,  2, 69,  [6, 28, 50]],
+        [20, 4, 81,  0, 0,   [6, 30, 54]],
+        [24, 2, 92,  2, 93,  [6, 32, 58]],
+        [26, 4, 107, 0, 0,   [6, 34, 62]],
+        [30, 3, 115, 1, 116, [6, 26, 46, 66]],
+        [22, 5, 87,  1, 88,  [6, 26, 48, 70]],
+        [24, 5, 98,  1, 99,  [6, 26, 50, 74]],
+        [28, 1, 107, 5, 108, [6, 30, 54, 78]],
+        [30, 5, 120, 1, 121, [6, 30, 56, 82]],
+        [28, 3, 113, 4, 114, [6, 30, 58, 86]],
+        [28, 3, 107, 5, 108, [6, 34, 62, 90]]
+      ];
+
+      const QR_GF_EXP = new Uint8Array(512);
+      const QR_GF_LOG = new Uint8Array(256);
+      for (let i = 0, x = 1; i < 255; i++) {
+        QR_GF_EXP[i] = x;
+        QR_GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11D;
+      }
+      for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+
+      function qrGfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
       }
 
-      async function copyAppLink() {
+      function qrRsEc(data, ecCount) {
+        let gen = [1];
+        for (let i = 0; i < ecCount; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          const factor = QR_GF_EXP[i];
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= qrGfMul(gen[j], factor);
+          }
+          gen = next;
+        }
+        const rem = new Uint8Array(ecCount);
+        for (let i = 0; i < data.length; i++) {
+          const coef = data[i] ^ rem[0];
+          rem.copyWithin(0, 1);
+          rem[ecCount - 1] = 0;
+          if (coef !== 0) {
+            for (let j = 0; j < ecCount; j++) {
+              rem[j] ^= qrGfMul(gen[j + 1], coef);
+            }
+          }
+        }
+        return rem;
+      }
+
+      function generateQrSvg(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = -1;
+        for (let v = 1; v < QR_SPEC_L.length; v++) {
+          const [, g1, d1, g2, d2] = QR_SPEC_L[v];
+          const capBytes = g1 * d1 + g2 * d2;
+          const countBits = v < 10 ? 8 : 16;
+          if (4 + countBits + bytes.length * 8 <= capBytes * 8) {
+            ver = v;
+            break;
+          }
+        }
+        if (ver === -1) return null;
+
+        const [ecLen, g1, d1, g2, d2, alignCoords] = QR_SPEC_L[ver];
+        const dataCap = g1 * d1 + g2 * d2;
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ver < 10 ? 8 : 16);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        const maxBits = dataCap * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataBytes.push(b);
+        }
+        let padToggle = 0;
+        while (dataBytes.length < dataCap) {
+          dataBytes.push(padToggle ? 0x11 : 0xEC);
+          padToggle ^= 1;
+        }
+
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (let i = 0; i < g1; i++) {
+          const blk = dataBytes.slice(offset, offset + d1);
+          offset += d1;
+          dataBlocks.push(blk);
+          ecBlocks.push(qrRsEc(blk, ecLen));
+        }
+        for (let i = 0; i < g2; i++) {
+          const blk = dataBytes.slice(offset, offset + d2);
+          offset += d2;
+          dataBlocks.push(blk);
+          ecBlocks.push(qrRsEc(blk, ecLen));
+        }
+
+        const codewords = [];
+        const maxD = Math.max(d1, d2);
+        for (let i = 0; i < maxD; i++) {
+          for (const blk of dataBlocks) if (i < blk.length) codewords.push(blk[i]);
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (const ec of ecBlocks) codewords.push(ec[i]);
+        }
+
+        const size = 17 + 4 * ver;
+        const mat = Array.from({ length: size }, () => new Uint8Array(size));
+        const isFn = Array.from({ length: size }, () => new Uint8Array(size));
+        const setFn = (r, c, dark) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            mat[r][c] = dark ? 1 : 0;
+            isFn[r][c] = 1;
+          }
+        };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const dark = inOuter && (
+                dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+              );
+              setFn(r, c, dark);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          setFn(6, i, i % 2 === 0);
+          setFn(i, 6, i % 2 === 0);
+        }
+
+        for (const r0 of alignCoords) {
+          for (const c0 of alignCoords) {
+            if ((r0 === 6 && c0 === 6) || (r0 === 6 && c0 === size - 7) || (r0 === size - 7 && c0 === 6)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFn(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i < 9; i++) { setFn(8, i, false); setFn(i, 8, false); }
+        for (let i = 0; i < 8; i++) { setFn(8, size - 1 - i, false); setFn(size - 1 - i, 8, false); }
+        setFn(size - 8, 8, true);
+
+        if (ver >= 7) {
+          let rem = ver << 12;
+          for (let i = 5; i >= 0; i--) {
+            if ((rem >>> (i + 12)) & 1) rem ^= (0x1F25 << i);
+          }
+          const vBits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = Boolean((vBits >>> i) & 1);
+            const a = size - 11 + (i % 3);
+            const b = Math.floor(i / 3);
+            setFn(b, a, bit);
+            setFn(a, b, bit);
+          }
+        }
+
+        let bitIdx = 0;
+        const totalBits = codewords.length * 8;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          const upward = (((size - 1 - right) >> 1) & 1) === 0;
+          for (let step = 0; step < size; step++) {
+            const r = upward ? (size - 1 - step) : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = right - dx;
+              if (!isFn[r][c]) {
+                let bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (codewords[bitIdx >> 3] >>> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                mat[r][c] = bit;
+              }
+            }
+          }
+        }
+
+        const maskFns = [
+          (r, c) => ((r + c) & 1) === 0,
+          (r, c) => (r & 1) === 0,
+          (r, c) => (c % 3) === 0,
+          (r, c) => ((r + c) % 3) === 0,
+          (r, c) => (((r >> 1) + Math.floor(c / 3)) & 1) === 0,
+          (r, c) => ((r * c) & 1) + ((r * c) % 3) === 0,
+          (r, c) => ((((r * c) & 1) + ((r * c) % 3)) & 1) === 0,
+          (r, c) => ((((r + c) & 1) + ((r * c) % 3)) & 1) === 0
+        ];
+
+        const writeFormat = (grid, mask) => {
+          const data = (0b01 << 3) | mask;
+          let rem = data << 10;
+          for (let i = 4; i >= 0; i--) {
+            if ((rem >>> (i + 10)) & 1) rem ^= (0x537 << i);
+          }
+          const fBits = ((data << 10) | rem) ^ 0x5412;
+          for (let i = 0; i <= 5; i++) grid[8][i] = (fBits >>> (14 - i)) & 1;
+          grid[8][7] = (fBits >>> 8) & 1;
+          grid[8][8] = (fBits >>> 7) & 1;
+          grid[7][8] = (fBits >>> 6) & 1;
+          for (let i = 9; i < 15; i++) grid[14 - i][8] = (fBits >>> (14 - i)) & 1;
+          for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (fBits >>> i) & 1;
+          for (let i = 0; i < 7; i++) grid[size - 7 + i][8] = (fBits >>> (14 - i)) & 1;
+          grid[size - 8][8] = 1;
+        };
+
+        const scoreGrid = (grid) => {
+          let sc = 0;
+          for (let r = 0; r < size; r++) {
+            let rc = 1, rr = 1;
+            for (let c = 1; c < size; c++) {
+              if (grid[r][c] === grid[r][c - 1]) { rc++; if (rc === 5) sc += 3; else if (rc > 5) sc += 1; } else rc = 1;
+              if (grid[c][r] === grid[c - 1][r]) { rr++; if (rr === 5) sc += 3; else if (rr > 5) sc += 1; } else rr = 1;
+            }
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = grid[r][c];
+              if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) sc += 3;
+            }
+          }
+          let dark = 0;
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) dark += grid[r][c];
+          sc += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+          return sc;
+        };
+
+        let best = null, bestSc = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const g = mat.map((row, r) => {
+            const nr = new Uint8Array(row);
+            for (let c = 0; c < size; c++) if (!isFn[r][c] && maskFns[m](r, c)) nr[c] ^= 1;
+            return nr;
+          });
+          writeFormat(g, m);
+          const sc = scoreGrid(g);
+          if (sc < bestSc) { bestSc = sc; best = g; }
+        }
+
+        const margin = 4;
+        const vb = size + margin * 2;
+        const parts = [];
+        for (let y = 0; y < size; y++) {
+          let x = 0;
+          while (x < size) {
+            if (best[y][x]) {
+              const x0 = x;
+              while (x < size && best[y][x]) x++;
+              const w = x - x0;
+              parts.push(`M${x0 + margin},${y + margin}h${w}v1h-${w}z`);
+            } else {
+              x++;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}" role="img" aria-label="QR code"><rect width="${vb}" height="${vb}" fill="#FFFFFF" rx="2"/><path fill="#1D1B18" d="${parts.join('')}"/></svg>`;
+      }
+
+      /* =====================================================================
+         COMPACT GAME STATE TRANSFER CODEC (URL HASH #s=...)
+         ===================================================================== */
+      const SCREENS_LIST = ['screen-setup', 'screen-handoff', 'screen-play', 'screen-summary', 'screen-final'];
+      const DIFFS_LIST = ['all', 'easy', 'medium', 'hard'];
+      const LANGS_LIST = ['both', 'en', 'es'];
+
+      function bytesToB64Url(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function b64UrlToBytes(str) {
+        const norm = str.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
+        const bin = atob(norm + pad);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function getTransferBaseUrl() {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          return window.location.origin + window.location.pathname;
+        }
+        return APP_URL;
+      }
+
+      function buildTransferUrl() {
+        const usedMaskBytes = new Uint8Array(Math.ceil(BUILTIN_CARDS.length / 8));
+        for (let i = 0; i < BUILTIN_CARDS.length; i++) {
+          if (state.usedIds.has('b_' + i)) {
+            usedMaskBytes[i >> 3] |= (1 << (i & 7));
+          }
+        }
+        // Trim trailing zero bytes from bitmask for even smaller QR codes
+        let maskLen = usedMaskBytes.length;
+        while (maskLen > 0 && usedMaskBytes[maskLen - 1] === 0) maskLen--;
+        const usedB64 = maskLen > 0 ? bytesToB64Url(usedMaskBytes.subarray(0, maskLen)) : '';
+
+        let catMask = 0;
+        CATEGORIES.forEach((c, idx) => {
+          if (state.selectedCats.has(c.id)) catMask |= (1 << idx);
+        });
+        if (state.selectedCats.has('custom')) catMask |= (1 << CATEGORIES.length);
+
+        const customIndexById = new Map();
+        const customArr = state.customCards.map((c, idx) => {
+          customIndexById.set(c.id, idx);
+          return [c.en, c.es, state.usedIds.has(c.id) ? 1 : 0];
+        });
+
+        const cardToRef = (card) => {
+          if (!card) return null;
+          if (card.id.startsWith('b_')) return Number(card.id.slice(2));
+          const ci = customIndexById.get(card.id);
+          return typeof ci === 'number' ? ('c' + ci) : null;
+        };
+
+        const targetScreen = state.currentScreen === 'screen-setup' ? state.resumeScreen : state.currentScreen;
+        const payload = {
+          v: 1,
+          m: state.mode === 'free' ? 1 : 0,
+          t: state.teams.map(tm => [
+            tm.name,
+            tm.score,
+            Math.max(0, TEAM_COLORS.indexOf(tm.color))
+          ]),
+          ci: state.currentTeamIndex,
+          rn: state.roundNumber,
+          tc: state.totalCorrectAllGame,
+          sc: Math.max(1, SCREENS_LIST.indexOf(targetScreen)),
+          st: [
+            state.timerSeconds,
+            Math.max(0, DIFFS_LIST.indexOf(state.difficulty)),
+            Math.max(0, LANGS_LIST.indexOf(state.cardLang)),
+            Math.max(0, LANGS_LIST.indexOf(state.uiLang)),
+            catMask
+          ]
+        };
+
+        if (usedB64) payload.u = usedB64;
+        if (customArr.length > 0) payload.cc = customArr;
+
+        if (targetScreen === 'screen-play' || targetScreen === 'screen-summary') {
+          const curRef = cardToRef(state.currentCard);
+          if (curRef !== null) payload.cur = curRef;
+          if (state.roundHistory.length > 0) {
+            payload.rh = state.roundHistory
+              .map(h => [cardToRef(h.card), h.gotIt ? 1 : 0])
+              .filter(r => r[0] !== null);
+          }
+          if (targetScreen === 'screen-play') {
+            payload.tl = Math.round(state.timeLeft * 10);
+          } else if (state.summaryByTimer) {
+            payload.sbt = 1;
+          }
+        }
+
+        const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+        return getTransferBaseUrl() + '#s=' + bytesToB64Url(jsonBytes);
+      }
+
+      function decodeTransferHash(encoded) {
+        try {
+          const rawBytes = b64UrlToBytes(encoded);
+          const data = JSON.parse(new TextDecoder().decode(rawBytes));
+          if (!data || data.v !== 1 || !Array.isArray(data.t) || data.t.length === 0) return null;
+
+          const teams = data.t.slice(0, 6).map((row, idx) => ({
+            name: (typeof row[0] === 'string' && row[0].trim()) ? row[0].trim().slice(0, 22) : DEFAULT_TEAMS[idx % DEFAULT_TEAMS.length],
+            score: Math.max(0, Number(row[1]) || 0),
+            color: TEAM_COLORS[Number(row[2]) % TEAM_COLORS.length] || TEAM_COLORS[idx % TEAM_COLORS.length]
+          }));
+
+          const usedIds = new Set();
+          if (typeof data.u === 'string' && data.u.length > 0) {
+            const maskBytes = b64UrlToBytes(data.u);
+            for (let i = 0; i < BUILTIN_CARDS.length; i++) {
+              const byteIdx = i >> 3;
+              if (byteIdx < maskBytes.length && ((maskBytes[byteIdx] >> (i & 7)) & 1)) {
+                usedIds.add('b_' + i);
+              }
+            }
+          }
+
+          const importedCustom = [];
+          if (Array.isArray(data.cc)) {
+            data.cc.forEach((row, idx) => {
+              if (Array.isArray(row) && typeof row[0] === 'string' && typeof row[1] === 'string') {
+                const id = 'c_imp_' + idx + '_' + Date.now();
+                importedCustom.push({ id, cat: 'custom', diff: 'easy', en: row[0].slice(0, 60), es: row[1].slice(0, 60) });
+                if (row[2]) usedIds.add(id);
+              }
+            });
+          }
+
+          const refToCard = (ref) => {
+            if (typeof ref === 'number' && ref >= 0 && ref < BUILTIN_CARDS.length) {
+              return BUILTIN_CARDS[ref];
+            }
+            if (typeof ref === 'string' && ref.startsWith('c')) {
+              const idx = Number(ref.slice(1));
+              return importedCustom[idx] || null;
+            }
+            return null;
+          };
+
+          const st = Array.isArray(data.st) ? data.st : [];
+          const selectedCats = new Set();
+          const catMask = typeof st[4] === 'number' ? st[4] : ((1 << (CATEGORIES.length + 1)) - 1);
+          CATEGORIES.forEach((c, idx) => {
+            if ((catMask >> idx) & 1) selectedCats.add(c.id);
+          });
+          if ((catMask >> CATEGORIES.length) & 1) selectedCats.add('custom');
+          if (selectedCats.size === 0) CATEGORIES.forEach(c => selectedCats.add(c.id));
+
+          const screenIdx = Number(data.sc);
+          let targetScreen = (screenIdx >= 1 && screenIdx < SCREENS_LIST.length) ? SCREENS_LIST[screenIdx] : 'screen-handoff';
+          const currentCard = refToCard(data.cur);
+          if (targetScreen === 'screen-play' && !currentCard) targetScreen = 'screen-handoff';
+
+          const roundHistory = Array.isArray(data.rh)
+            ? data.rh.map(r => {
+                const card = refToCard(r[0]);
+                return card ? { card, gotIt: Boolean(r[1]) } : null;
+              }).filter(Boolean)
+            : [];
+
+          return {
+            mode: data.m === 1 ? 'free' : 'teams',
+            teams,
+            currentTeamIndex: Math.min(Math.max(0, Number(data.ci) || 0), teams.length - 1),
+            roundNumber: Math.max(1, Number(data.rn) || 1),
+            totalCorrectAllGame: Math.max(0, Number(data.tc) || 0),
+            targetScreen,
+            timerSeconds: [0, 45, 60, 90].includes(st[0]) ? st[0] : 60,
+            difficulty: DIFFS_LIST[st[1]] || 'all',
+            cardLang: LANGS_LIST[st[2]] || 'both',
+            uiLang: LANGS_LIST[st[3]] || state.uiLang,
+            selectedCats,
+            usedIds,
+            importedCustom,
+            currentCard,
+            roundHistory,
+            timeLeft: typeof data.tl === 'number' ? Math.max(0, data.tl / 10) : ([0, 45, 60, 90].includes(st[0]) ? st[0] : 60),
+            summaryByTimer: Boolean(data.sbt)
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function formatGameSummaryLine(teams, roundNumber, usedCount) {
+        const roundTxt = pickText(`Round ${roundNumber}`, `Ronda ${roundNumber}`);
+        const scoresTxt = teams.map(tm => `${tm.name}: ${tm.score}`).join(' · ');
+        const cardsTxt = pickText(`${usedCount} played`, `${usedCount} jugadas`);
+        return `${roundTxt} — ${scoresTxt} (${cardsTxt})`;
+      }
+
+      let activeQrTab = 'app';
+      let activeQrUrl = APP_URL;
+
+      function renderQrCodes() {
+        const appSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" role="img" aria-label="QR code for ${APP_URL}"><rect width="41" height="41" fill="#FFFFFF" rx="2"/><path fill="#1D1B18" d="${QR_PATH_D}"/></svg>`;
+        const setupSlot = document.getElementById('setup-qr-slot');
+        if (setupSlot) setupSlot.innerHTML = appSvg;
+      }
+
+      function updateQrModalContent() {
+        const tabsEl = document.getElementById('qr-tabs');
+        const summaryEl = document.getElementById('qr-summary-badge');
+        const modalSlot = document.getElementById('modal-qr-slot');
+        const hintEl = document.getElementById('qr-modal-hint');
+        const urlLink = document.getElementById('qr-url-link');
+        const titleEl = document.getElementById('qr-modal-title');
+        const nativeShareBtn = document.getElementById('modal-native-share-btn');
+
+        const canTransfer = state.hasActiveGame && state.teams.length > 0;
+        tabsEl.style.display = canTransfer ? 'flex' : 'none';
+        if (!canTransfer) activeQrTab = 'app';
+
+        document.querySelectorAll('[data-qr-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-qr-tab') === activeQrTab);
+        });
+
+        if (activeQrTab === 'transfer' && canTransfer) {
+          activeQrUrl = buildTransferUrl();
+          titleEl.textContent = pickText('Transfer Game', 'Transferir Juego');
+          summaryEl.textContent = formatGameSummaryLine(state.teams, state.roundNumber, state.usedIds.size);
+          summaryEl.classList.add('visible');
+
+          const dynamicSvg = generateQrSvg(activeQrUrl);
+          if (dynamicSvg) {
+            modalSlot.innerHTML = dynamicSvg;
+            hintEl.textContent = pickText(
+              'Scan this code on another phone to continue this exact game with all scores and remaining cards!',
+              '¡Escanea este código en otro teléfono para continuar esta partida con todos los puntos y tarjetas!'
+            );
+          } else {
+            modalSlot.innerHTML = `<div style="padding:16px;font-size:0.84rem;color:var(--ink-muted);">${escapeHtml(pickText('Too many custom words for a QR code — tap Copy Link or Share below!', 'Demasiadas palabras propias para QR — ¡usa Copiar Enlace o Enviar abajo!'))}</div>`;
+            hintEl.textContent = pickText('Send the link below to transfer the game.', 'Envía el enlace de abajo para transferir el juego.');
+          }
+          urlLink.href = activeQrUrl;
+          urlLink.textContent = activeQrUrl.length > 56 ? (activeQrUrl.slice(0, 52) + '…') : activeQrUrl;
+        } else {
+          activeQrUrl = APP_URL;
+          titleEl.textContent = t('qrModalTitle');
+          summaryEl.classList.remove('visible');
+          modalSlot.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" role="img" aria-label="QR code for ${APP_URL}"><rect width="41" height="41" fill="#FFFFFF" rx="2"/><path fill="#1D1B18" d="${QR_PATH_D}"/></svg>`;
+          hintEl.textContent = t('qrModalHint');
+          urlLink.href = APP_URL;
+          urlLink.textContent = APP_URL;
+        }
+
+        if (nativeShareBtn) {
+          nativeShareBtn.style.display = typeof navigator.share === 'function' ? 'inline-flex' : 'none';
+        }
+      }
+
+      function openQrModal(preferredTab) {
+        if (document.getElementById('screen-play').classList.contains('active') && !state.isPaused) {
+          togglePause(true);
+        }
+        const canTransfer = state.hasActiveGame && state.teams.length > 0;
+        if (preferredTab === 'transfer' && canTransfer) {
+          activeQrTab = 'transfer';
+        } else if (preferredTab === 'app') {
+          activeQrTab = 'app';
+        } else {
+          activeQrTab = canTransfer ? 'transfer' : 'app';
+        }
+        updateQrModalContent();
+        openModal('qr-modal');
+      }
+
+      async function copyLinkText(url) {
+        const target = url || APP_URL;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(APP_URL);
+            await navigator.clipboard.writeText(target);
             showToast(pickText('Link copied!', '¡Enlace copiado!'));
             return;
           }
         } catch (e) { /* fallback below */ }
         try {
           const ta = document.createElement('textarea');
-          ta.value = APP_URL;
+          ta.value = target;
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
           document.body.appendChild(ta);
@@ -3493,8 +4139,124 @@
           document.body.removeChild(ta);
           showToast(pickText('Link copied!', '¡Enlace copiado!'));
         } catch (e) {
-          showToast(APP_URL);
+          showToast(target);
         }
+      }
+
+      async function shareActiveQrLink() {
+        if (typeof navigator.share !== 'function') {
+          copyLinkText(activeQrUrl);
+          return;
+        }
+        try {
+          await navigator.share({
+            title: '¡Charadas! · Bilingual Charades',
+            text: activeQrTab === 'transfer'
+              ? pickText('Continue our ¡Charadas! game on your phone!', '¡Continúa nuestra partida de ¡Charadas! en tu teléfono!')
+              : pickText('Play ¡Charadas! (English & Spanish)', '¡Juega ¡Charadas! en inglés y español!'),
+            url: activeQrUrl
+          });
+        } catch (e) { /* user cancelled native share */ }
+      }
+
+      let pendingImportData = null;
+
+      function clearTransferHashFromUrl() {
+        try {
+          if (window.location.hash && window.location.hash.startsWith('#s=')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        } catch (e) { /* ignore history errors */ }
+      }
+
+      function applyTransferredGame(data) {
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+
+        // Merge any transferred custom cards (deduplicated by en+es)
+        if (data.importedCustom.length > 0) {
+          const existingKeys = new Set(state.customCards.map(c => c.en.toLowerCase() + '|' + c.es.toLowerCase()));
+          data.importedCustom.forEach(ic => {
+            const k = ic.en.toLowerCase() + '|' + ic.es.toLowerCase();
+            if (!existingKeys.has(k)) {
+              state.customCards.unshift(ic);
+              existingKeys.add(k);
+            }
+          });
+          saveCustomCards();
+        }
+
+        state.mode = data.mode;
+        state.teams = data.teams;
+        if (data.mode === 'teams') {
+          state.teamCount = Math.min(6, Math.max(2, data.teams.length));
+          data.teams.forEach((tm, idx) => { state.teamNames[idx] = tm.name; });
+        }
+        state.currentTeamIndex = data.currentTeamIndex;
+        state.roundNumber = data.roundNumber;
+        state.totalCorrectAllGame = data.totalCorrectAllGame;
+        state.timerSeconds = data.timerSeconds;
+        state.difficulty = data.difficulty;
+        state.cardLang = data.cardLang;
+        state.uiLang = data.uiLang;
+        state.selectedCats = data.selectedCats;
+        state.usedIds = data.usedIds;
+        state.hasActiveGame = true;
+        state.currentCard = data.currentCard;
+        state.roundHistory = data.roundHistory;
+        state.timeLeft = data.timeLeft;
+        state.summaryByTimer = data.summaryByTimer;
+        state.peekTranslation = false;
+        state.activeDeck = [];
+        state.resumeScreen = data.targetScreen;
+
+        syncSettingsUI();
+        renderTeamInputs();
+        applyI18n();
+
+        if (data.targetScreen === 'screen-play' && state.currentCard) {
+          buildRoundDeck();
+          restorePlayScreen(true);
+        } else if (data.targetScreen === 'screen-summary') {
+          renderRoundSummary(state.summaryByTimer);
+          showScreen('screen-summary');
+        } else if (data.targetScreen === 'screen-final') {
+          renderFinalScreen();
+          showScreen('screen-final');
+        } else {
+          renderHandoff();
+          showScreen('screen-handoff');
+        }
+
+        saveGameState();
+        clearTransferHashFromUrl();
+        showToast(pickText('Game transferred — ready to play!', '¡Juego transferido — listo para jugar!'));
+      }
+
+      function checkIncomingTransferHash() {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#s=')) return false;
+        const encoded = hash.slice(3).trim();
+        if (!encoded) return false;
+        const decoded = decodeTransferHash(encoded);
+        if (!decoded) {
+          clearTransferHashFromUrl();
+          showToast(pickText('Invalid transfer link.', 'Enlace de transferencia inválido.'));
+          return false;
+        }
+
+        if (state.hasActiveGame && state.teams.length > 0) {
+          pendingImportData = decoded;
+          const badge = document.getElementById('import-preview-badge');
+          if (badge) {
+            badge.textContent = formatGameSummaryLine(decoded.teams, decoded.roundNumber, decoded.usedIds.size);
+          }
+          openModal('import-modal');
+          return true;
+        }
+
+        applyTransferredGame(decoded);
+        return true;
       }
 
       function advanceTurn() {
@@ -3721,14 +4483,40 @@
           updateDeckStatus();
         });
 
-        // Modals
+        // Modals & Transfer QR triggers
         document.getElementById('help-btn').addEventListener('click', () => openModal('help-modal'));
         document.getElementById('custom-words-btn').addEventListener('click', () => openModal('custom-modal'));
-        document.getElementById('qr-btn').addEventListener('click', () => openModal('qr-modal'));
-        document.getElementById('setup-qr-slot').addEventListener('click', () => openModal('qr-modal'));
-        document.getElementById('enlarge-qr-btn').addEventListener('click', () => openModal('qr-modal'));
-        document.getElementById('copy-link-btn').addEventListener('click', copyAppLink);
-        document.getElementById('modal-copy-link-btn').addEventListener('click', copyAppLink);
+        document.getElementById('qr-btn').addEventListener('click', () => openQrModal());
+        document.getElementById('setup-qr-slot').addEventListener('click', () => openQrModal('app'));
+        document.getElementById('enlarge-qr-btn').addEventListener('click', () => openQrModal('app'));
+        document.getElementById('banner-transfer-btn').addEventListener('click', () => openQrModal('transfer'));
+        document.getElementById('handoff-transfer-btn').addEventListener('click', () => openQrModal('transfer'));
+        document.getElementById('summary-transfer-btn').addEventListener('click', () => openQrModal('transfer'));
+        document.getElementById('copy-link-btn').addEventListener('click', () => copyLinkText(APP_URL));
+        document.getElementById('modal-copy-link-btn').addEventListener('click', () => copyLinkText(activeQrUrl));
+        document.getElementById('modal-native-share-btn').addEventListener('click', shareActiveQrLink);
+
+        document.querySelectorAll('[data-qr-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeQrTab = btn.getAttribute('data-qr-tab');
+            updateQrModalContent();
+          });
+        });
+
+        // Incoming transfer confirmation modal
+        document.getElementById('import-confirm-btn').addEventListener('click', () => {
+          closeModal('import-modal');
+          if (pendingImportData) {
+            const incoming = pendingImportData;
+            pendingImportData = null;
+            applyTransferredGame(incoming);
+          }
+        });
+        document.getElementById('import-cancel-btn').addEventListener('click', () => {
+          pendingImportData = null;
+          clearTransferHashFromUrl();
+          closeModal('import-modal');
+        });
 
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
           btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
@@ -3872,6 +4660,7 @@
 
         // Ensure latest progress is persisted if user closes or refreshes tab
         window.addEventListener('pagehide', saveGameState);
+        window.addEventListener('hashchange', checkIncomingTransferHash);
 
         // Keyboard shortcuts for desktop/tablet play
         document.addEventListener('keydown', (e) => {
@@ -3895,7 +4684,7 @@
       }
 
       /* =====================================================================
-         INIT (RESTORES SAVED PROGRESS FROM LOCALSTORAGE)
+         INIT (RESTORES SAVED PROGRESS OR IMPORTS TRANSFERRED GAME HASH)
          ===================================================================== */
       const hadSaved = loadGameState();
       syncSettingsUI();
@@ -3922,6 +4711,8 @@
       } else {
         updateNewGameVisibility();
       }
+
+      checkIncomingTransferHash();
     })();
   </script>
 </body>
