@@ -1569,6 +1569,115 @@
       }
     }
 
+    /* New Game Top Pill & Resume Banner */
+    .new-game-pill {
+      padding: 6px 12px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background: var(--terracotta-soft);
+      border: 1px solid rgba(216, 74, 42, 0.35);
+      color: var(--terracotta-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .new-game-pill.visible {
+      display: inline-flex;
+    }
+
+    .new-game-pill:hover {
+      background: #F8DDD5;
+    }
+
+    .new-game-pill:active {
+      transform: scale(0.96);
+    }
+
+    .resume-banner {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--marigold-soft);
+      border: 1.5px solid rgba(217, 146, 18, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .resume-banner.visible {
+      display: flex;
+    }
+
+    .resume-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .resume-banner-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .resume-banner-meta {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .resume-banner-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .resume-banner-actions > * {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .confirm-actions > * {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .btn-danger {
+      background: var(--crimson);
+      color: #FFF;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      transition: background 0.15s ease, transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-danger:hover {
+      background: #A72626;
+    }
+
+    .btn-danger:active {
+      transform: scale(0.98);
+    }
+
     @media (max-width: 440px) {
       .app-shell {
         padding: 12px 12px 22px;
@@ -1605,6 +1714,7 @@
           <button type="button" class="lang-btn" id="ui-lang-en" data-ui-lang="en">EN</button>
           <button type="button" class="lang-btn" id="ui-lang-es" data-ui-lang="es">ES</button>
         </div>
+        <button type="button" class="new-game-pill" id="new-game-top-btn" data-i18n="newGameShort" title="New Game / Juego Nuevo">New Game · Nuevo</button>
         <button type="button" class="icon-btn" id="sound-toggle-btn" title="Toggle Sound / Sonido" aria-label="Toggle sound">🔊</button>
         <button type="button" class="icon-btn" id="custom-words-btn" title="Custom Words / Palabras Propias" aria-label="Custom words">+</button>
         <button type="button" class="icon-btn" id="qr-btn" title="Share QR Code / Compartir QR" aria-label="Share QR code">
@@ -1622,6 +1732,20 @@
     <!-- SCREEN 1: SETUP -->
     <main id="screen-setup" class="screen active">
       <div class="setup-stack">
+        <!-- Saved Game Resume Banner -->
+        <section class="resume-banner" id="resume-banner" aria-labelledby="resume-banner-heading">
+          <div class="resume-banner-top">
+            <div>
+              <h2 class="resume-banner-title" id="resume-banner-heading" data-i18n="savedGameTitle">Saved Game in Progress · Juego Guardado</h2>
+              <div class="resume-banner-meta" id="resume-banner-meta"></div>
+            </div>
+          </div>
+          <div class="resume-banner-actions">
+            <button type="button" class="btn-primary" id="resume-game-btn" style="padding: 12px 18px; font-size: 0.94rem;" data-i18n="resumeSavedGame">Resume Game · Continuar</button>
+            <button type="button" class="btn-secondary" id="banner-new-game-btn" style="padding: 12px 18px; font-size: 0.94rem;" data-i18n="newGame">New Game · Nuevo Juego</button>
+          </div>
+        </section>
+
         <!-- Mode & Teams -->
         <section class="panel" aria-labelledby="mode-heading">
           <div class="panel-header">
@@ -1774,6 +1898,7 @@
             <div class="pause-actions">
               <button type="button" class="btn-primary" id="resume-btn" data-i18n="resume">Resume · Continuar</button>
               <button type="button" class="btn-secondary" id="end-round-early-btn" data-i18n="endRoundNow">End Round · Terminar Ronda</button>
+              <button type="button" class="text-link" id="pause-new-game-btn" style="margin-top: 4px; color: var(--crimson);" data-i18n="newGame">New Game · Nuevo Juego</button>
             </div>
           </div>
         </div>
@@ -1906,6 +2031,23 @@
         <button type="button" class="btn-primary" id="modal-copy-link-btn" style="width: 100%; padding: 13px 20px; font-size: 0.95rem;" data-i18n="copyLink">
           Copy Link · Copiar
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM NEW GAME -->
+  <div class="modal-backdrop" id="new-game-modal" role="dialog" aria-modal="true" aria-labelledby="new-game-modal-title">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-head">
+        <h2 id="new-game-modal-title" data-i18n="confirmNewGameTitle">Start a New Game? · ¿Juego Nuevo?</h2>
+        <button type="button" class="icon-btn" data-close-modal="new-game-modal" aria-label="Close">✕</button>
+      </div>
+      <p style="font-size: 0.92rem; color: var(--ink-muted); line-height: 1.5;" data-i18n="confirmNewGameBody">
+        This will clear all saved scores, round progress, and reshuffle the deck. Custom words stay saved. · Esto borrará los puntos y el progreso guardado. Tus palabras propias se conservan.
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-secondary" data-close-modal="new-game-modal" data-i18n="cancel">Cancel · Cancelar</button>
+        <button type="button" class="btn-danger" id="confirm-new-game-btn" data-i18n="clearAndStartNew">Clear &amp; Start New · Borrar</button>
       </div>
     </div>
   </div>
@@ -2252,10 +2394,19 @@
         enlargeQr:         { both: 'Enlarge QR · Agrandar', en: 'Enlarge QR', es: 'Agrandar QR' },
         copyLink:          { both: 'Copy Link · Copiar', en: 'Copy Link', es: 'Copiar Enlace' },
         qrModalTitle:      { both: 'Scan to Play · Escanea para Jugar', en: 'Scan to Play', es: 'Escanea para Jugar' },
-        qrModalHint:       { both: 'Point any phone camera at this code to open ¡Charadas! · Apunta tu cámara para abrir.', en: 'Point any phone camera at this code to open ¡Charadas! on your device.', es: 'Apunta la cámara de cualquier teléfono a este código para abrir ¡Charadas!' }
+        qrModalHint:       { both: 'Point any phone camera at this code to open ¡Charadas! · Apunta tu cámara para abrir.', en: 'Point any phone camera at this code to open ¡Charadas! on your device.', es: 'Apunta la cámara de cualquier teléfono a este código para abrir ¡Charadas!' },
+        newGameShort:      { both: 'New Game · Nuevo', en: 'New Game', es: 'Juego Nuevo' },
+        newGame:           { both: 'New Game · Nuevo Juego', en: 'New Game', es: 'Nuevo Juego' },
+        savedGameTitle:    { both: 'Saved Game in Progress · Juego Guardado', en: 'Saved Game in Progress', es: 'Juego Guardado en Progreso' },
+        resumeSavedGame:   { both: 'Resume Game · Continuar', en: 'Resume Game', es: 'Continuar Juego' },
+        confirmNewGameTitle: { both: 'Start a New Game? · ¿Juego Nuevo?', en: 'Start a New Game?', es: '¿Empezar un Juego Nuevo?' },
+        confirmNewGameBody:  { both: 'This will clear all saved scores, round progress, and reshuffle the deck. Custom words stay saved. · Esto borrará los puntos y el progreso guardado. Tus palabras propias se conservan.', en: 'This will clear all saved scores, round progress, and reshuffle the deck. Your custom words stay saved.', es: 'Esto borrará los puntos, el progreso guardado y mezclará la baraja. Tus palabras propias se conservan.' },
+        cancel:            { both: 'Cancel · Cancelar', en: 'Cancel', es: 'Cancelar' },
+        clearAndStartNew:  { both: 'Clear & Start New · Borrar', en: 'Clear & Start New', es: 'Borrar y Empezar' }
       };
 
       const STORAGE_CUSTOM_KEY = 'charadas_bilingual_custom_v1';
+      const STORAGE_STATE_KEY = 'charadas_bilingual_state_v1';
 
       /* =====================================================================
          APPLICATION STATE
@@ -2275,10 +2426,14 @@
         usedIds: new Set(),
 
         // Live match state
+        hasActiveGame: false,
+        currentScreen: 'screen-setup',
+        resumeScreen: 'screen-handoff',
         teams: [],            // [{ name, color, score }]
         currentTeamIndex: 0,
         roundNumber: 1,
         totalCorrectAllGame: 0,
+        summaryByTimer: false,
 
         // Live round state
         activeDeck: [],
@@ -2380,6 +2535,115 @@
         } catch (e) { /* ignore storage errors */ }
       }
 
+      function saveGameState() {
+        try {
+          const snapshot = {
+            v: 1,
+            uiLang: state.uiLang,
+            soundOn: state.soundOn,
+            mode: state.mode,
+            teamCount: state.teamCount,
+            teamNames: state.teamNames,
+            selectedCats: Array.from(state.selectedCats),
+            difficulty: state.difficulty,
+            timerSeconds: state.timerSeconds,
+            cardLang: state.cardLang,
+            hasActiveGame: state.hasActiveGame,
+            currentScreen: state.currentScreen,
+            resumeScreen: state.resumeScreen,
+            usedIds: Array.from(state.usedIds),
+            teams: state.teams,
+            currentTeamIndex: state.currentTeamIndex,
+            roundNumber: state.roundNumber,
+            totalCorrectAllGame: state.totalCorrectAllGame,
+            summaryByTimer: state.summaryByTimer,
+            activeDeckIds: state.activeDeck.map(c => c.id),
+            currentCardId: state.currentCard ? state.currentCard.id : null,
+            peekTranslation: state.peekTranslation,
+            roundHistory: state.roundHistory.map(h => ({ id: h.card.id, gotIt: Boolean(h.gotIt) })),
+            timeLeft: state.timeLeft
+          };
+          localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(snapshot));
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      function loadGameState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_STATE_KEY);
+          if (!raw) return false;
+          const saved = JSON.parse(raw);
+          if (!saved || typeof saved !== 'object') return false;
+
+          if (['both', 'en', 'es'].includes(saved.uiLang)) state.uiLang = saved.uiLang;
+          if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
+          if (['teams', 'free'].includes(saved.mode)) state.mode = saved.mode;
+          if (typeof saved.teamCount === 'number' && saved.teamCount >= 2 && saved.teamCount <= 6) {
+            state.teamCount = saved.teamCount;
+          }
+          if (Array.isArray(saved.teamNames)) {
+            state.teamNames = DEFAULT_TEAMS.map((def, i) =>
+              typeof saved.teamNames[i] === 'string' ? saved.teamNames[i] : def
+            );
+          }
+          if (Array.isArray(saved.selectedCats)) {
+            state.selectedCats = new Set(saved.selectedCats.filter(c => typeof c === 'string'));
+          }
+          if (['all', 'easy', 'medium', 'hard'].includes(saved.difficulty)) state.difficulty = saved.difficulty;
+          if ([0, 45, 60, 90].includes(saved.timerSeconds)) state.timerSeconds = saved.timerSeconds;
+          if (['both', 'en', 'es'].includes(saved.cardLang)) state.cardLang = saved.cardLang;
+
+          const cardMap = new Map(getAllCards().map(c => [c.id, c]));
+
+          if (Array.isArray(saved.usedIds)) {
+            state.usedIds = new Set(saved.usedIds.filter(id => cardMap.has(id)));
+          }
+
+          if (saved.hasActiveGame && Array.isArray(saved.teams) && saved.teams.length > 0) {
+            state.hasActiveGame = true;
+            state.teams = saved.teams.map((tm, i) => ({
+              name: typeof tm.name === 'string' ? tm.name : DEFAULT_TEAMS[i % DEFAULT_TEAMS.length],
+              color: typeof tm.color === 'string' ? tm.color : TEAM_COLORS[i % TEAM_COLORS.length],
+              score: Number.isFinite(tm.score) ? Math.max(0, tm.score) : 0
+            }));
+            state.currentTeamIndex = Math.min(Math.max(0, Number(saved.currentTeamIndex) || 0), state.teams.length - 1);
+            state.roundNumber = Math.max(1, Number(saved.roundNumber) || 1);
+            state.totalCorrectAllGame = Math.max(0, Number(saved.totalCorrectAllGame) || 0);
+            state.summaryByTimer = Boolean(saved.summaryByTimer);
+            state.peekTranslation = Boolean(saved.peekTranslation);
+            state.timeLeft = Number.isFinite(saved.timeLeft) ? Math.max(0, saved.timeLeft) : state.timerSeconds;
+
+            if (Array.isArray(saved.activeDeckIds)) {
+              state.activeDeck = saved.activeDeckIds.map(id => cardMap.get(id)).filter(Boolean);
+            }
+            state.currentCard = saved.currentCardId ? (cardMap.get(saved.currentCardId) || null) : null;
+            if (Array.isArray(saved.roundHistory)) {
+              state.roundHistory = saved.roundHistory
+                .map(h => {
+                  const card = cardMap.get(h.id);
+                  return card ? { card, gotIt: Boolean(h.gotIt) } : null;
+                })
+                .filter(Boolean);
+            }
+
+            const validScreens = ['screen-setup', 'screen-handoff', 'screen-play', 'screen-summary', 'screen-final'];
+            state.currentScreen = validScreens.includes(saved.currentScreen) ? saved.currentScreen : 'screen-handoff';
+            state.resumeScreen = validScreens.includes(saved.resumeScreen) && saved.resumeScreen !== 'screen-setup'
+              ? saved.resumeScreen
+              : 'screen-handoff';
+
+            if (state.currentScreen === 'screen-play' && !state.currentCard) {
+              state.currentScreen = 'screen-handoff';
+            }
+            if (state.resumeScreen === 'screen-play' && !state.currentCard) {
+              state.resumeScreen = 'screen-handoff';
+            }
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
       function t(key) {
         const entry = I18N[key];
         if (!entry) return key;
@@ -2467,9 +2731,61 @@
       /* =====================================================================
          RENDERING: SETUP & I18N
          ===================================================================== */
-      function showScreen(id) {
+      function syncSettingsUI() {
+        document.querySelectorAll('[data-ui-lang]').forEach(b =>
+          b.classList.toggle('active', b.getAttribute('data-ui-lang') === state.uiLang)
+        );
+        const soundBtn = document.getElementById('sound-toggle-btn');
+        soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+        soundBtn.classList.toggle('muted', !state.soundOn);
+
+        document.querySelectorAll('[data-mode]').forEach(b =>
+          b.classList.toggle('active', b.getAttribute('data-mode') === state.mode)
+        );
+        document.querySelectorAll('[data-team-count]').forEach(b =>
+          b.classList.toggle('active', Number(b.getAttribute('data-team-count')) === state.teamCount)
+        );
+        document.querySelectorAll('[data-timer]').forEach(b =>
+          b.classList.toggle('active', Number(b.getAttribute('data-timer')) === state.timerSeconds)
+        );
+        document.querySelectorAll('[data-diff]').forEach(b =>
+          b.classList.toggle('active', b.getAttribute('data-diff') === state.difficulty)
+        );
+        document.querySelectorAll('[data-card-lang]').forEach(b =>
+          b.classList.toggle('active', b.getAttribute('data-card-lang') === state.cardLang)
+        );
+      }
+
+      function updateNewGameVisibility() {
+        const topBtn = document.getElementById('new-game-top-btn');
+        const showTop = state.hasActiveGame || state.usedIds.size > 0;
+        if (topBtn) topBtn.classList.toggle('visible', showTop);
+        renderResumeBanner();
+      }
+
+      function renderResumeBanner() {
+        const banner = document.getElementById('resume-banner');
+        const meta = document.getElementById('resume-banner-meta');
+        if (!banner || !meta) return;
+
+        const showBanner = state.hasActiveGame && state.teams.length > 0;
+        banner.classList.toggle('visible', showBanner);
+        if (!showBanner) return;
+
+        const roundTxt = pickText(`Round ${state.roundNumber}`, `Ronda ${state.roundNumber}`);
+        const scoresTxt = state.teams.map(tm => `${tm.name}: ${tm.score}`).join(' · ');
+        meta.textContent = `${roundTxt} — ${scoresTxt}`;
+      }
+
+      function showScreen(id, skipSave = false) {
+        state.currentScreen = id;
+        if (id !== 'screen-setup' && state.hasActiveGame) {
+          state.resumeScreen = id;
+        }
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(id).classList.add('active');
+        updateNewGameVisibility();
+        if (!skipSave) saveGameState();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -2481,13 +2797,14 @@
         updateDeckStatus();
         renderHelpContent();
         renderCustomList();
+        renderResumeBanner();
         if (document.getElementById('screen-handoff').classList.contains('active')) {
           renderHandoff();
         } else if (document.getElementById('screen-play').classList.contains('active')) {
           renderPlayLabels();
           renderCurrentCard(false);
         } else if (document.getElementById('screen-summary').classList.contains('active')) {
-          renderRoundSummary();
+          renderRoundSummary(state.summaryByTimer);
         } else if (document.getElementById('screen-final').classList.contains('active')) {
           renderFinalScreen();
         }
@@ -2516,6 +2833,7 @@
           input.setAttribute('aria-label', `Team ${i + 1} name`);
           input.addEventListener('input', (e) => {
             state.teamNames[i] = e.target.value;
+            saveGameState();
           });
 
           wrap.appendChild(dot);
@@ -2564,6 +2882,7 @@
             }
             renderCategories();
             updateDeckStatus();
+            saveGameState();
           });
 
           grid.appendChild(btn);
@@ -2612,12 +2931,78 @@
           }];
         }
 
+        state.hasActiveGame = true;
         state.currentTeamIndex = 0;
         state.roundNumber = 1;
         state.totalCorrectAllGame = 0;
+        state.roundHistory = [];
+        state.activeDeck = [];
+        state.currentCard = null;
+        state.summaryByTimer = false;
+        state.resumeScreen = 'screen-handoff';
 
         renderHandoff();
         showScreen('screen-handoff');
+      }
+
+      function requestNewGame() {
+        if (state.hasActiveGame && state.currentScreen !== 'screen-final') {
+          if (state.currentScreen === 'screen-play' && !state.isPaused) {
+            togglePause(true);
+          }
+          openModal('new-game-modal');
+        } else {
+          resetNewGame();
+        }
+      }
+
+      function resetNewGame() {
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+        state.hasActiveGame = false;
+        state.currentScreen = 'screen-setup';
+        state.resumeScreen = 'screen-handoff';
+        state.usedIds.clear();
+        state.teams = [];
+        state.currentTeamIndex = 0;
+        state.roundNumber = 1;
+        state.totalCorrectAllGame = 0;
+        state.activeDeck = [];
+        state.currentCard = null;
+        state.peekTranslation = false;
+        state.roundHistory = [];
+        state.timeLeft = state.timerSeconds;
+        state.isPaused = false;
+        state.summaryByTimer = false;
+
+        const cardEl = document.getElementById('word-card');
+        if (cardEl) {
+          cardEl.style.visibility = 'visible';
+          cardEl.setAttribute('aria-hidden', 'false');
+        }
+        document.getElementById('pause-overlay').classList.remove('visible');
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+
+        updateDeckStatus();
+        showScreen('screen-setup');
+        showToast(pickText('New game ready!', '¡Listo para un juego nuevo!'));
+      }
+
+      function resumeSavedGame() {
+        if (!state.hasActiveGame || state.teams.length === 0) return;
+        const target = state.resumeScreen || 'screen-handoff';
+        if (target === 'screen-play' && state.currentCard) {
+          restorePlayScreen(true);
+        } else if (target === 'screen-summary') {
+          renderRoundSummary(state.summaryByTimer);
+          showScreen('screen-summary');
+        } else if (target === 'screen-final') {
+          renderFinalScreen();
+          showScreen('screen-final');
+        } else {
+          renderHandoff();
+          showScreen('screen-handoff');
+        }
       }
 
       function renderHandoff() {
@@ -2696,6 +3081,50 @@
         state.peekTranslation = false;
         renderCurrentCard(true);
         updateRemainingLabel();
+        saveGameState();
+      }
+
+      function startPlayTimerLoop() {
+        clearInterval(state.timerHandle);
+        if (state.timerSeconds > 0) {
+          let lastWholeSec = Math.ceil(state.timeLeft);
+          state.timerHandle = setInterval(() => {
+            if (state.isPaused) return;
+            state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(2));
+            const wholeSec = Math.ceil(state.timeLeft);
+            if (wholeSec !== lastWholeSec) {
+              lastWholeSec = wholeSec;
+              if (wholeSec <= 5 && wholeSec > 0) {
+                sfx.tick(true);
+              } else if (wholeSec <= 10 && wholeSec > 5) {
+                sfx.tick(false);
+              }
+              saveGameState();
+            }
+            updateTimerUI();
+            if (state.timeLeft <= 0) {
+              endRound(true);
+            }
+          }, 100);
+        }
+      }
+
+      function restorePlayScreen(startPaused = true) {
+        const team = state.teams[state.currentTeamIndex];
+        document.getElementById('hud-team-dot').style.background = team.color;
+        document.getElementById('hud-team-name').textContent = team.name;
+
+        const finishUntimedBtn = document.getElementById('finish-untimed-btn');
+        finishUntimedBtn.style.display = state.timerSeconds === 0 ? 'inline-block' : 'none';
+
+        renderPlayLabels();
+        updateRoundHudScore();
+        updateTimerUI();
+        renderCurrentCard(false);
+        updateRemainingLabel();
+        showScreen('screen-play', true);
+        togglePause(startPaused);
+        startPlayTimerLoop();
       }
 
       function startRound() {
@@ -2709,6 +3138,9 @@
         document.getElementById('hud-team-dot').style.background = team.color;
         document.getElementById('hud-team-name').textContent = team.name;
         document.getElementById('pause-overlay').classList.remove('visible');
+        const cardEl = document.getElementById('word-card');
+        cardEl.style.visibility = 'visible';
+        cardEl.setAttribute('aria-hidden', 'false');
 
         const finishUntimedBtn = document.getElementById('finish-untimed-btn');
         finishUntimedBtn.style.display = state.timerSeconds === 0 ? 'inline-block' : 'none';
@@ -2718,28 +3150,7 @@
         updateTimerUI();
         drawNextCard();
         showScreen('screen-play');
-
-        clearInterval(state.timerHandle);
-        if (state.timerSeconds > 0) {
-          let lastWholeSec = state.timeLeft;
-          state.timerHandle = setInterval(() => {
-            if (state.isPaused) return;
-            state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(2));
-            const wholeSec = Math.ceil(state.timeLeft);
-            if (wholeSec !== lastWholeSec) {
-              lastWholeSec = wholeSec;
-              if (wholeSec <= 5 && wholeSec > 0) {
-                sfx.tick(true);
-              } else if (wholeSec <= 10 && wholeSec > 5) {
-                sfx.tick(false);
-              }
-            }
-            updateTimerUI();
-            if (state.timeLeft <= 0) {
-              endRound(true);
-            }
-          }, 100);
-        }
+        startPlayTimerLoop();
       }
 
       function renderPlayLabels() {
@@ -2873,6 +3284,7 @@
           peekBtn.addEventListener('click', () => {
             state.peekTranslation = true;
             renderCurrentCard(false);
+            saveGameState();
           });
         }
 
@@ -2899,6 +3311,7 @@
 
         state.roundHistory.push({ card: state.currentCard, gotIt });
         updateRoundHudScore();
+        saveGameState();
 
         setTimeout(() => {
           cardEl.classList.remove('flash-correct', 'flash-skip');
@@ -2916,12 +3329,14 @@
         const cardEl = document.getElementById('word-card');
         cardEl.style.visibility = state.isPaused ? 'hidden' : 'visible';
         cardEl.setAttribute('aria-hidden', String(state.isPaused));
+        saveGameState();
       }
 
       function endRound(byTimer = false) {
         clearInterval(state.timerHandle);
         state.timerHandle = null;
         state.isPaused = false;
+        state.summaryByTimer = byTimer;
         const cardEl = document.getElementById('word-card');
         cardEl.style.visibility = 'visible';
         cardEl.setAttribute('aria-hidden', 'false');
@@ -2986,6 +3401,7 @@
               state.teams[state.currentTeamIndex].score += delta;
               state.totalCorrectAllGame += delta;
               renderRoundSummary(byTimer);
+              saveGameState();
             });
             reviewList.appendChild(btn);
           });
@@ -3040,6 +3456,7 @@
                   state.teams[origIdx].score = nextScore;
                   state.totalCorrectAllGame = Math.max(0, state.totalCorrectAllGame + applied);
                   renderStandings(containerId, true);
+                  saveGameState();
                 }
               });
             });
@@ -3272,6 +3689,7 @@
             state.uiLang = btn.getAttribute('data-ui-lang');
             document.querySelectorAll('[data-ui-lang]').forEach(b => b.classList.toggle('active', b === btn));
             applyI18n();
+            saveGameState();
           });
         });
 
@@ -3282,9 +3700,17 @@
           soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
           soundBtn.classList.toggle('muted', !state.soundOn);
           if (state.soundOn) sfx.tick(false);
+          saveGameState();
         });
 
-        // Brand click -> back to setup (confirm if mid-round)
+        // New Game & Resume handlers
+        document.getElementById('new-game-top-btn').addEventListener('click', requestNewGame);
+        document.getElementById('banner-new-game-btn').addEventListener('click', requestNewGame);
+        document.getElementById('pause-new-game-btn').addEventListener('click', requestNewGame);
+        document.getElementById('confirm-new-game-btn').addEventListener('click', resetNewGame);
+        document.getElementById('resume-game-btn').addEventListener('click', resumeSavedGame);
+
+        // Brand click -> back to setup (pause if mid-round)
         document.getElementById('brand-home-btn').addEventListener('click', () => {
           if (document.getElementById('screen-play').classList.contains('active')) {
             togglePause(true);
@@ -3331,6 +3757,7 @@
           });
           state.selectedCats.add('custom');
           saveCustomCards();
+          saveGameState();
           enInput.value = '';
           esInput.value = '';
           renderCustomList();
@@ -3345,6 +3772,7 @@
             state.mode = btn.getAttribute('data-mode');
             document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
             renderTeamInputs();
+            saveGameState();
           });
         });
 
@@ -3354,6 +3782,7 @@
             state.teamCount = Number(btn.getAttribute('data-team-count'));
             document.querySelectorAll('[data-team-count]').forEach(b => b.classList.toggle('active', b === btn));
             renderTeamInputs();
+            saveGameState();
           });
         });
 
@@ -3363,12 +3792,14 @@
           if (state.customCards.length > 0) state.selectedCats.add('custom');
           renderCategories();
           updateDeckStatus();
+          saveGameState();
         });
 
         document.getElementById('cat-select-none').addEventListener('click', () => {
           state.selectedCats.clear();
           renderCategories();
           updateDeckStatus();
+          saveGameState();
         });
 
         // Timer
@@ -3376,6 +3807,7 @@
           btn.addEventListener('click', () => {
             state.timerSeconds = Number(btn.getAttribute('data-timer'));
             document.querySelectorAll('[data-timer]').forEach(b => b.classList.toggle('active', b === btn));
+            saveGameState();
           });
         });
 
@@ -3386,6 +3818,7 @@
             document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b === btn));
             renderCategories();
             updateDeckStatus();
+            saveGameState();
           });
         });
 
@@ -3394,6 +3827,7 @@
           btn.addEventListener('click', () => {
             state.cardLang = btn.getAttribute('data-card-lang');
             document.querySelectorAll('[data-card-lang]').forEach(b => b.classList.toggle('active', b === btn));
+            saveGameState();
           });
         });
 
@@ -3429,15 +3863,15 @@
 
         // Final actions
         document.getElementById('play-again-keep-btn').addEventListener('click', () => {
+          state.hasActiveGame = false;
+          state.teams = [];
           showScreen('screen-setup');
           updateDeckStatus();
         });
-        document.getElementById('new-game-reshuffle-btn').addEventListener('click', () => {
-          state.usedIds.clear();
-          showScreen('screen-setup');
-          updateDeckStatus();
-          showToast(pickText('Deck reshuffled!', '¡Baraja mezclada!'));
-        });
+        document.getElementById('new-game-reshuffle-btn').addEventListener('click', resetNewGame);
+
+        // Ensure latest progress is persisted if user closes or refreshes tab
+        window.addEventListener('pagehide', saveGameState);
 
         // Keyboard shortcuts for desktop/tablet play
         document.addEventListener('keydown', (e) => {
@@ -3461,12 +3895,33 @@
       }
 
       /* =====================================================================
-         INIT
+         INIT (RESTORES SAVED PROGRESS FROM LOCALSTORAGE)
          ===================================================================== */
+      const hadSaved = loadGameState();
+      syncSettingsUI();
       renderTeamInputs();
       renderQrCodes();
       applyI18n();
       bindEvents();
+
+      if (hadSaved && state.hasActiveGame) {
+        if (state.currentScreen === 'screen-play' && state.currentCard) {
+          restorePlayScreen(true);
+        } else if (state.currentScreen === 'screen-handoff') {
+          renderHandoff();
+          showScreen('screen-handoff', true);
+        } else if (state.currentScreen === 'screen-summary') {
+          renderRoundSummary(state.summaryByTimer);
+          showScreen('screen-summary', true);
+        } else if (state.currentScreen === 'screen-final') {
+          renderFinalScreen();
+          showScreen('screen-final', true);
+        } else {
+          showScreen('screen-setup', true);
+        }
+      } else {
+        updateNewGameVisibility();
+      }
     })();
   </script>
 </body>
