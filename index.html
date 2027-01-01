@@ -1,0 +1,3195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡Charadas! · Bilingual Charades (English &amp; Español)</title>
+  <meta name="description" content="A self-contained bilingual English and Spanish charades web app for family game night, with 240+ curated actable prompts, team scoring, timer, and custom words.">
+  <meta name="theme-color" content="#FAF6F0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23D84A2A'/%3E%3Crect x='14' y='12' width='36' height='40' rx='7' fill='%23FAF6F0' transform='rotate(-5 32 32)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='26' fill='%23D84A2A'%3E%C2%A1C!%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --bg-warm: #F2EAE0;
+      --surface: #FFFFFF;
+      --surface-soft: #FDFBF8;
+      --ink: #1D1B18;
+      --ink-muted: #5C554C;
+      --ink-faint: #8C8378;
+      --line: #E6DDD1;
+      --line-strong: #D4C8B8;
+
+      --terracotta: #D84A2A;
+      --terracotta-dark: #B63A1E;
+      --terracotta-soft: #FCECE7;
+      --teal: #186A6A;
+      --teal-dark: #115151;
+      --teal-soft: #E5F2F1;
+      --marigold: #D99212;
+      --marigold-soft: #FDF3DC;
+      --emerald: #1F7A4C;
+      --emerald-dark: #175F3A;
+      --emerald-soft: #E4F4EB;
+      --crimson: #C63232;
+      --crimson-soft: #FCE8E8;
+
+      --shadow-sm: 0 2px 6px rgba(29, 27, 24, 0.05);
+      --shadow-md: 0 8px 24px rgba(29, 27, 24, 0.08);
+      --shadow-card: 0 14px 36px rgba(29, 27, 24, 0.10), 0 2px 6px rgba(29, 27, 24, 0.05);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+
+      --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(233, 168, 37, 0.10), transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(24, 106, 106, 0.08), transparent 42%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 16px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--terracotta);
+      color: #FFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 10px rgba(216, 74, 42, 0.24);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-warm);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+    }
+
+    .lang-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--line-strong);
+      background: var(--surface-soft);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.muted {
+      color: var(--ink-faint);
+      background: var(--bg-warm);
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeSlideIn 0.24s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Setup Layout */
+    .setup-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .panel-meta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Segmented Controls */
+    .seg-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 78px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .seg-btn.active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Team Setup */
+    .team-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .team-count-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .team-count-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .mini-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .mini-pill.active {
+      background: var(--teal);
+      color: #FFF;
+      border-color: var(--teal);
+    }
+
+    .team-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+    }
+
+    .team-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .team-input-wrap:focus-within {
+      background: var(--surface);
+      border-color: var(--teal);
+    }
+
+    .team-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .team-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+    }
+
+    /* Categories Grid */
+    .cat-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .text-link {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--teal);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .text-link:hover {
+      background: var(--teal-soft);
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 8px;
+    }
+
+    .cat-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .cat-chip:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .cat-chip.selected {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .cat-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cat-emoji {
+      font-size: 1.15rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .cat-names {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cat-primary {
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-secondary {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-chip.selected .cat-secondary {
+      color: var(--teal);
+    }
+
+    .cat-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-faint);
+      background: rgba(255, 255, 255, 0.75);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    .cat-chip.selected .cat-count {
+      background: var(--teal);
+      color: #FFF;
+    }
+
+    /* Two-column compact settings */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    /* Primary CTA Footer */
+    .start-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .deck-status {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .deck-status strong {
+      color: var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--terracotta);
+      color: #FFF;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 16px 24px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 20px rgba(216, 74, 42, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--terracotta-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(216, 74, 42, 0.34);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--line-strong);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-warm);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Handoff / Ready Screen */
+    .handoff-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+      padding: 16px 0 32px;
+    }
+
+    .scoreboard-strip {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .score-pill.current-turn {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #FFF;
+    }
+
+    .score-pill .pts {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .handoff-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .turn-kicker {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+    }
+
+    .handoff-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 5vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .handoff-note {
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+      max-width: 38ch;
+    }
+
+    .handoff-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Active Game Screen */
+    .play-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .play-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-team {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .hud-team-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 145px;
+    }
+
+    .hud-round-score {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    .hud-timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-readout {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--teal-dark);
+      min-width: 60px;
+      text-align: center;
+      transition: color 0.2s ease;
+    }
+
+    .timer-readout.warn {
+      color: var(--marigold);
+    }
+
+    .timer-readout.urgent {
+      color: var(--crimson);
+      animation: pulseUrgent 0.65s ease-in-out infinite;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-warm);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--teal);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .timer-bar-fill.warn {
+      background: var(--marigold);
+    }
+
+    .timer-bar-fill.urgent {
+      background: var(--crimson);
+    }
+
+    /* Hero Word Card */
+    .card-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      position: relative;
+    }
+
+    .word-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px 28px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      position: relative;
+      transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .word-card.card-enter {
+      animation: cardPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .word-card.flash-correct {
+      background: var(--emerald-soft);
+      transform: scale(1.015);
+    }
+
+    .word-card.flash-skip {
+      background: var(--marigold-soft);
+      transform: translateX(-10px);
+    }
+
+    @keyframes cardPop {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      color: var(--ink-muted);
+      border: 1px solid var(--line);
+    }
+
+    .diff-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .diff-easy { background: var(--emerald); }
+    .diff-medium { background: var(--marigold); }
+    .diff-hard { background: var(--crimson); }
+
+    .word-blocks {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 0;
+    }
+
+    .word-lang-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lang-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .lang-label.en {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .lang-label.es {
+      background: var(--terracotta-soft);
+      color: var(--terracotta-dark);
+    }
+
+    .word-text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      word-break: break-word;
+      max-width: 18ch;
+    }
+
+    .word-text.primary {
+      font-size: clamp(1.85rem, 6.2vw, 2.85rem);
+    }
+
+    .word-text.secondary {
+      font-size: clamp(1.55rem, 5.2vw, 2.35rem);
+      color: #2B2722;
+    }
+
+    .word-divider {
+      width: 64px;
+      height: 2px;
+      background: var(--line);
+      border-radius: 2px;
+    }
+
+    .word-count-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-faint);
+    }
+
+    .peek-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: background 0.15s ease;
+    }
+
+    .peek-btn:hover {
+      background: var(--bg-warm);
+      color: var(--ink);
+    }
+
+    /* Play Action Buttons */
+    .play-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .action-btn {
+      min-height: 68px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 12px 14px;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-sub {
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .btn-skip {
+      background: var(--bg-warm);
+      color: var(--ink);
+      border: 1.5px solid var(--line-strong);
+    }
+
+    .btn-skip:hover {
+      background: #EAE0D2;
+    }
+
+    .btn-got-it {
+      background: var(--emerald);
+      color: #FFF;
+      box-shadow: 0 8px 20px rgba(31, 122, 76, 0.28);
+    }
+
+    .btn-got-it:hover {
+      background: var(--emerald-dark);
+    }
+
+    .play-foot-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    /* Pause Overlay */
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 246, 240, 0.96);
+      backdrop-filter: blur(6px);
+      border-radius: var(--radius-lg);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+      border: 1px solid var(--line);
+    }
+
+    .pause-overlay.visible {
+      display: flex;
+    }
+
+    .pause-overlay h2 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+    }
+
+    .pause-overlay p {
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 280px;
+      margin-top: 6px;
+    }
+
+    /* Round Summary & Final Screens */
+    .summary-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-kicker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--terracotta);
+    }
+
+    .summary-points {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 7vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 6px 0 4px;
+      color: var(--ink);
+    }
+
+    .summary-sub {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      text-align: left;
+      width: 100%;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .review-item.correct {
+      background: var(--emerald-soft);
+      border-color: rgba(31, 122, 76, 0.35);
+    }
+
+    .review-item.skipped {
+      background: var(--surface-soft);
+      border-color: var(--line);
+      opacity: 0.88;
+    }
+
+    .review-words {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .review-en {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .review-es {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .review-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    .review-item.correct .review-badge {
+      background: var(--emerald);
+      color: #FFF;
+    }
+
+    .review-item.skipped .review-badge {
+      background: var(--bg-warm);
+      color: var(--ink-muted);
+    }
+
+    /* Standings Table */
+    .standings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .standing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    .standing-row.leader {
+      background: var(--marigold-soft);
+      border-color: rgba(217, 146, 18, 0.4);
+    }
+
+    .standing-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .standing-rank {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--ink-muted);
+      width: 22px;
+    }
+
+    .standing-score {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--ink);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .summary-actions.row {
+        flex-direction: row;
+      }
+      .summary-actions.row > * {
+        flex: 1;
+      }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 27, 24, 0.45);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      max-height: 86dvh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .guide-item {
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+    }
+
+    .guide-item strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .signal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .signal-card {
+      background: var(--teal-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.83rem;
+    }
+
+    .signal-card strong {
+      display: block;
+      color: var(--teal-dark);
+      margin-bottom: 2px;
+    }
+
+    /* Custom Words Form */
+    .custom-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      background: var(--surface);
+    }
+
+    .custom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .custom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.86rem;
+    }
+
+    .delete-btn {
+      color: var(--crimson);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .delete-btn:hover {
+      background: var(--crimson-soft);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #FFF;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    @media (max-width: 440px) {
+      .app-shell {
+        padding: 12px 12px 22px;
+      }
+      .brand-text h1 {
+        font-size: 1.15rem;
+      }
+      .category-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cat-chip {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <button type="button" class="brand" id="brand-home-btn" title="Back to Setup / Volver al inicio">
+        <div class="brand-mark" aria-hidden="true">¡C!</div>
+        <div class="brand-text">
+          <h1>¡Charadas! · Charades</h1>
+          <div class="brand-sub" data-i18n="subtitle">English &amp; Español · Family Game</div>
+        </div>
+      </button>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Interface language">
+          <button type="button" class="lang-btn active" id="ui-lang-both" data-ui-lang="both">EN+ES</button>
+          <button type="button" class="lang-btn" id="ui-lang-en" data-ui-lang="en">EN</button>
+          <button type="button" class="lang-btn" id="ui-lang-es" data-ui-lang="es">ES</button>
+        </div>
+        <button type="button" class="icon-btn" id="sound-toggle-btn" title="Toggle Sound / Sonido" aria-label="Toggle sound">🔊</button>
+        <button type="button" class="icon-btn" id="custom-words-btn" title="Custom Words / Palabras Propias" aria-label="Custom words">+</button>
+        <button type="button" class="icon-btn" id="help-btn" title="How to Play / Cómo Jugar" aria-label="How to play">?</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP -->
+    <main id="screen-setup" class="screen active">
+      <div class="setup-stack">
+        <!-- Mode & Teams -->
+        <section class="panel" aria-labelledby="mode-heading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="mode-heading" data-i18n="modeHeading">Game Mode · Modo de Juego</h2>
+          </div>
+          <div class="seg-group" role="group" aria-label="Game mode">
+            <button type="button" class="seg-btn active" id="mode-teams-btn" data-mode="teams" data-i18n="modeTeams">Teams · Equipos</button>
+            <button type="button" class="seg-btn" id="mode-free-btn" data-mode="free" data-i18n="modeFree">Free Play · Libre</button>
+          </div>
+
+          <div class="team-controls" id="team-controls">
+            <div class="team-count-row">
+              <span class="team-count-label" data-i18n="howManyTeams">Number of teams · Equipos</span>
+              <div class="mini-pills" role="group" aria-label="Number of teams">
+                <button type="button" class="mini-pill active" data-team-count="2">2</button>
+                <button type="button" class="mini-pill" data-team-count="3">3</button>
+                <button type="button" class="mini-pill" data-team-count="4">4</button>
+              </div>
+            </div>
+            <div class="team-inputs" id="team-inputs"></div>
+          </div>
+        </section>
+
+        <!-- Categories -->
+        <section class="panel" aria-labelledby="categories-heading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="categories-heading" data-i18n="categoriesHeading">Categories · Categorías</h2>
+            <div class="cat-actions">
+              <button type="button" class="text-link" id="cat-select-all" data-i18n="selectAll">All · Todas</button>
+              <button type="button" class="text-link" id="cat-select-none" data-i18n="selectNone">Clear · Limpiar</button>
+            </div>
+          </div>
+          <div class="category-grid" id="category-grid"></div>
+        </section>
+
+        <!-- Timer, Difficulty & Card Language -->
+        <section class="panel" aria-labelledby="options-heading">
+          <div class="panel-header">
+            <h2 class="panel-title" id="options-heading" data-i18n="optionsHeading">Round Settings · Ajustes</h2>
+          </div>
+
+          <div class="settings-grid">
+            <div>
+              <span class="sub-label" data-i18n="timerLabel">Timer · Tiempo</span>
+              <div class="seg-group" role="group" aria-label="Round timer">
+                <button type="button" class="seg-btn" data-timer="45">45s</button>
+                <button type="button" class="seg-btn active" data-timer="60">60s</button>
+                <button type="button" class="seg-btn" data-timer="90">90s</button>
+                <button type="button" class="seg-btn" data-timer="0">∞</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="sub-label" data-i18n="difficultyLabel">Difficulty · Dificultad</span>
+              <div class="seg-group" role="group" aria-label="Difficulty filter">
+                <button type="button" class="seg-btn active" data-diff="all" data-i18n="diffAll">All</button>
+                <button type="button" class="seg-btn" data-diff="easy" data-i18n="diffEasy">Easy</button>
+                <button type="button" class="seg-btn" data-diff="medium" data-i18n="diffMedium">Med</button>
+                <button type="button" class="seg-btn" data-diff="hard" data-i18n="diffHard">Hard</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <span class="sub-label" data-i18n="cardLangLabel">Show on Cards · Mostrar en Tarjetas</span>
+            <div class="seg-group" role="group" aria-label="Card language display">
+              <button type="button" class="seg-btn active" data-card-lang="both" data-i18n="cardBoth">English + Español</button>
+              <button type="button" class="seg-btn" data-card-lang="en">English</button>
+              <button type="button" class="seg-btn" data-card-lang="es">Español</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Start Button -->
+        <div class="start-bar">
+          <div class="deck-status" id="deck-status"></div>
+          <button type="button" class="btn-primary" id="start-game-btn" data-i18n="startGame">
+            Start Game · ¡Empezar!
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: HANDOFF / READY -->
+    <section id="screen-handoff" class="screen" aria-live="polite">
+      <div class="handoff-wrap">
+        <div class="scoreboard-strip" id="handoff-scoreboard"></div>
+
+        <div class="handoff-card">
+          <div class="turn-kicker" id="handoff-kicker">ROUND 1 · RONDA 1</div>
+          <h2 class="handoff-title" id="handoff-team-title">Team Sol</h2>
+          <p class="handoff-note" id="handoff-note"></p>
+          <div class="handoff-actions">
+            <button type="button" class="btn-primary" id="ready-go-btn" data-i18n="readyGo">
+              I'm Ready — Show Word! · ¡Listo!
+            </button>
+            <button type="button" class="btn-secondary" id="handoff-back-btn" data-i18n="backSetup">
+              Change Settings · Ajustes
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: ACTIVE PLAY -->
+    <section id="screen-play" class="screen">
+      <div class="play-wrap">
+        <div>
+          <div class="play-hud">
+            <div class="hud-team">
+              <span class="team-dot" id="hud-team-dot"></span>
+              <span class="hud-team-name" id="hud-team-name">Team Sol</span>
+              <span class="hud-round-score" id="hud-round-score">+0</span>
+            </div>
+            <div class="hud-timer-box">
+              <span class="timer-readout" id="timer-readout">1:00</span>
+              <button type="button" class="icon-btn" id="pause-btn" title="Pause / Pausar" aria-label="Pause round">⏸</button>
+            </div>
+          </div>
+          <div class="timer-bar-track" style="margin-top: 8px;">
+            <div class="timer-bar-fill" id="timer-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="card-stage">
+          <article class="word-card" id="word-card" aria-live="polite">
+            <div class="card-meta-row" id="card-meta-row"></div>
+            <div class="word-blocks" id="word-blocks"></div>
+            <div class="word-count-hint" id="word-count-hint"></div>
+          </article>
+
+          <div class="pause-overlay" id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+            <h2 id="pause-title" data-i18n="pausedTitle">Paused · En Pausa</h2>
+            <p data-i18n="pausedNote">Word is hidden so nobody can peek. · La palabra está oculta.</p>
+            <div class="pause-actions">
+              <button type="button" class="btn-primary" id="resume-btn" data-i18n="resume">Resume · Continuar</button>
+              <button type="button" class="btn-secondary" id="end-round-early-btn" data-i18n="endRoundNow">End Round · Terminar Ronda</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="play-actions">
+            <button type="button" class="action-btn btn-skip" id="skip-btn">
+              <span id="skip-label">Skip · Saltar</span>
+              <span class="action-sub" id="skip-sub">Pass card</span>
+            </button>
+            <button type="button" class="action-btn btn-got-it" id="got-it-btn">
+              <span id="got-it-label">Got It! · ¡Acertaron!</span>
+              <span class="action-sub" id="got-it-sub">+1 point</span>
+            </button>
+          </div>
+          <div class="play-foot-note" style="margin-top: 8px;">
+            <span id="cards-remaining-label"></span>
+            <button type="button" class="text-link" id="finish-untimed-btn" style="display: none;" data-i18n="finishRound">Finish Round · Terminar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ROUND SUMMARY -->
+    <section id="screen-summary" class="screen">
+      <div class="summary-stack">
+        <div class="summary-hero">
+          <div class="summary-kicker" id="summary-kicker">TIME'S UP! · ¡SE ACABÓ EL TIEMPO!</div>
+          <div class="summary-points" id="summary-points">+4 pts</div>
+          <div class="summary-sub" id="summary-sub"></div>
+        </div>
+
+        <section class="panel" id="summary-review-panel">
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="roundWordsHeading">This Round · Esta Ronda</h2>
+            <span class="panel-meta" data-i18n="tapToFix">Tap any card to fix · Toca para corregir</span>
+          </div>
+          <div class="review-list" id="review-list"></div>
+        </section>
+
+        <section class="panel" id="summary-standings-panel">
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="scoreboardHeading">Scoreboard · Marcador</h2>
+          </div>
+          <div class="standings-list" id="summary-standings"></div>
+        </section>
+
+        <div class="summary-actions row">
+          <button type="button" class="btn-secondary" id="finish-game-btn" data-i18n="endGame">End Game · Terminar</button>
+          <button type="button" class="btn-primary" id="next-turn-btn">Next Turn · Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: FINAL / GAME OVER -->
+    <section id="screen-final" class="screen">
+      <div class="summary-stack">
+        <div class="summary-hero">
+          <div class="summary-kicker" data-i18n="gameOverKicker">GAME OVER · ¡FIN DEL JUEGO!</div>
+          <div class="summary-points" id="winner-headline">🏆 Team Sol!</div>
+          <div class="summary-sub" id="final-stats-sub"></div>
+        </div>
+
+        <section class="panel" id="final-standings-panel">
+          <div class="panel-header">
+            <h2 class="panel-title" data-i18n="finalScores">Final Scores · Puntuación Final</h2>
+          </div>
+          <div class="standings-list" id="final-standings"></div>
+        </section>
+
+        <div class="summary-actions row">
+          <button type="button" class="btn-secondary" id="new-game-reshuffle-btn" data-i18n="newGameReshuffle">New Game (Reshuffle) · Nuevo Juego</button>
+          <button type="button" class="btn-primary" id="play-again-keep-btn" data-i18n="playAgainKeep">Play Again (New Words) · Jugar de Nuevo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: HOW TO PLAY -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="help-modal-title" data-i18n="helpTitle">How to Play · Cómo Jugar</h2>
+        <button type="button" class="icon-btn" data-close-modal="help-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="guide-list" id="help-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM WORDS -->
+  <div class="modal-backdrop" id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="custom-modal-title" data-i18n="customTitle">Custom Words · Palabras Propias</h2>
+        <button type="button" class="icon-btn" data-close-modal="custom-modal" aria-label="Close">✕</button>
+      </div>
+      <form class="custom-form" id="custom-word-form">
+        <div>
+          <label class="field-label" for="custom-en" data-i18n="customEnLabel">English prompt · Palabra en inglés</label>
+          <input class="text-input" id="custom-en" type="text" maxlength="60" placeholder="e.g. Dancing like Abuelo" required>
+        </div>
+        <div>
+          <label class="field-label" for="custom-es" data-i18n="customEsLabel">Spanish prompt · Palabra en español</label>
+          <input class="text-input" id="custom-es" type="text" maxlength="60" placeholder="ej. Bailar como el abuelo" required>
+        </div>
+        <button type="submit" class="btn-primary" style="padding: 12px 18px; font-size: 0.94rem;" data-i18n="addWordBtn">
+          Add to Deck · Agregar a la Baraja
+        </button>
+      </form>
+      <div class="panel-meta" id="custom-count-meta"></div>
+      <div class="custom-list" id="custom-list"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         CURATED BILINGUAL CHARADES DECK (240+ ACTABLE, FAMILY-FRIENDLY CARDS)
+         Every single entry is concrete, physical, and fun to mime without words.
+         ===================================================================== */
+      const CATEGORIES = [
+        { id: 'animals',    emoji: '🦁', en: 'Animals',      es: 'Animales' },
+        { id: 'actions',    emoji: '🏃', en: 'Actions',      es: 'Acciones' },
+        { id: 'food',       emoji: '🌮', en: 'Food',         es: 'Comida' },
+        { id: 'sports',     emoji: '⚽', en: 'Sports',       es: 'Deportes' },
+        { id: 'jobs',       emoji: '👨‍🚒', en: 'Jobs',         es: 'Profesiones' },
+        { id: 'objects',    emoji: '🎸', en: 'Objects',      es: 'Objetos' },
+        { id: 'characters', emoji: '🧙', en: 'Characters',   es: 'Personajes' },
+        { id: 'fiesta',     emoji: '🎉', en: 'Fiesta',       es: 'Fiesta' }
+      ];
+
+      // Compact tuple format: [category, difficulty ('easy'|'medium'|'hard'), en, es]
+      const BUILTIN_RAW = [
+        // --- ANIMALS (32) ---
+        ['animals', 'easy', 'Elephant', 'Elefante'],
+        ['animals', 'easy', 'Penguin', 'Pingüino'],
+        ['animals', 'easy', 'Kangaroo', 'Canguro'],
+        ['animals', 'easy', 'Monkey', 'Mono'],
+        ['animals', 'easy', 'Frog', 'Rana'],
+        ['animals', 'easy', 'Chicken', 'Gallina'],
+        ['animals', 'easy', 'Dog', 'Perro'],
+        ['animals', 'easy', 'Cat', 'Gato'],
+        ['animals', 'easy', 'Snake', 'Serpiente'],
+        ['animals', 'easy', 'Gorilla', 'Gorila'],
+        ['animals', 'easy', 'Crab', 'Cangrejo'],
+        ['animals', 'easy', 'Giraffe', 'Jirafa'],
+        ['animals', 'easy', 'Butterfly', 'Mariposa'],
+        ['animals', 'easy', 'Shark', 'Tiburón'],
+        ['animals', 'easy', 'Rabbit', 'Conejo'],
+        ['animals', 'easy', 'Turtle', 'Tortuga'],
+        ['animals', 'easy', 'Horse', 'Caballo'],
+        ['animals', 'easy', 'Bear', 'Oso'],
+        ['animals', 'easy', 'Spider', 'Araña'],
+        ['animals', 'easy', 'Duck', 'Pato'],
+        ['animals', 'medium', 'Flamingo', 'Flamenco'],
+        ['animals', 'medium', 'Octopus', 'Pulpo'],
+        ['animals', 'medium', 'T-Rex', 'Tiranosaurio'],
+        ['animals', 'medium', 'Squirrel', 'Ardilla'],
+        ['animals', 'medium', 'Crocodile', 'Cocodrilo'],
+        ['animals', 'medium', 'Peacock', 'Pavo real'],
+        ['animals', 'medium', 'Seal', 'Foca'],
+        ['animals', 'medium', 'Sloth', 'Oso perezoso'],
+        ['animals', 'medium', 'Bat', 'Murciélago'],
+        ['animals', 'medium', 'Dolphin', 'Delfín'],
+        ['animals', 'hard', 'Chameleon', 'Camaleón'],
+        ['animals', 'hard', 'Ostrich', 'Avestruz'],
+
+        // --- EVERYDAY ACTIONS (34) ---
+        ['actions', 'easy', 'Brushing your teeth', 'Cepillarse los dientes'],
+        ['actions', 'easy', 'Riding a bicycle', 'Andar en bicicleta'],
+        ['actions', 'easy', 'Taking a selfie', 'Tomarse una selfie'],
+        ['actions', 'easy', 'Walking a dog', 'Pasear a un perro'],
+        ['actions', 'easy', 'Driving a car', 'Manejar un carro'],
+        ['actions', 'easy', 'Sneezing', 'Estornudar'],
+        ['actions', 'easy', 'Rocking a baby', 'Mecer a un bebé'],
+        ['actions', 'easy', 'Washing dishes', 'Lavar los platos'],
+        ['actions', 'easy', 'Sweeping the floor', 'Barrer el piso'],
+        ['actions', 'easy', 'Putting on makeup', 'Maquillarse'],
+        ['actions', 'easy', 'Painting a wall', 'Pintar una pared'],
+        ['actions', 'easy', 'Climbing a ladder', 'Subir una escalera'],
+        ['actions', 'easy', 'Vacuuming the floor', 'Pasar la aspiradora'],
+        ['actions', 'easy', 'Reading a newspaper', 'Leer el periódico'],
+        ['actions', 'easy', 'Tying your shoes', 'Amarrarse los zapatos'],
+        ['actions', 'easy', 'Rowing a boat', 'Remar en un bote'],
+        ['actions', 'easy', 'Fishing', 'Pescar'],
+        ['actions', 'easy', 'Hammering a nail', 'Clavar un clavo'],
+        ['actions', 'easy', 'Taking a shower', 'Ducharse'],
+        ['actions', 'easy', 'Checking your watch', 'Mirar el reloj'],
+        ['actions', 'medium', 'Ironing clothes', 'Planchar la ropa'],
+        ['actions', 'medium', 'Walking on a tightrope', 'Caminar en la cuerda floja'],
+        ['actions', 'medium', 'Sewing a button', 'Coser un botón'],
+        ['actions', 'medium', 'Changing a diaper', 'Cambiar un pañal'],
+        ['actions', 'medium', 'Walking into a spiderweb', 'Chocar con una telaraña'],
+        ['actions', 'medium', 'Stepping on a Lego', 'Pisar un Lego'],
+        ['actions', 'medium', 'Hailing a taxi', 'Pedir un taxi'],
+        ['actions', 'medium', 'Pumping gas', 'Poner gasolina'],
+        ['actions', 'medium', 'Folding laundry', 'Doblar la ropa'],
+        ['actions', 'medium', 'Mowing the lawn', 'Cortar el césped'],
+        ['actions', 'medium', 'Catching a fly', 'Atrapar una mosca'],
+        ['actions', 'hard', 'Pitching a tent', 'Armar una tienda de campaña'],
+        ['actions', 'hard', 'Parallel parking', 'Estacionarse en paralelo'],
+        ['actions', 'hard', 'Threading a needle', 'Enhebrar una aguja'],
+
+        // --- FOOD & KITCHEN (30) ---
+        ['food', 'easy', 'Peeling a banana', 'Pelar un plátano'],
+        ['food', 'easy', 'Eating spaghetti', 'Comer espagueti'],
+        ['food', 'easy', 'Eating a taco', 'Comer un taco'],
+        ['food', 'easy', 'Flipping pancakes', 'Voltear panqueques'],
+        ['food', 'easy', 'Blowing out birthday candles', 'Soplar velas de cumpleaños'],
+        ['food', 'easy', 'Eating hot soup', 'Comer sopa caliente'],
+        ['food', 'easy', 'Eating spicy food', 'Comer comida picante'],
+        ['food', 'easy', 'Making pizza', 'Hacer pizza'],
+        ['food', 'easy', 'Eating watermelon', 'Comer sandía'],
+        ['food', 'easy', 'Cracking an egg', 'Romper un huevo'],
+        ['food', 'easy', 'Squeezing a lemon', 'Exprimir un limón'],
+        ['food', 'easy', 'Licking an ice cream cone', 'Comer un cono de helado'],
+        ['food', 'easy', 'Chewing bubble gum', 'Mascar chicle'],
+        ['food', 'easy', 'Opening a soda can', 'Abrir una lata de refresco'],
+        ['food', 'easy', 'Flipping a burger', 'Voltear una hamburguesa'],
+        ['food', 'easy', 'Biting a sour lemon', 'Morder un limón agrio'],
+        ['food', 'easy', 'Pouring cereal and milk', 'Servir cereal con leche'],
+        ['food', 'easy', 'Slicing bread', 'Rebanar pan'],
+        ['food', 'easy', 'Drinking hot chocolate', 'Tomar chocolate caliente'],
+        ['food', 'medium', 'Chopping onions', 'Picar cebolla'],
+        ['food', 'medium', 'Eating corn on the cob', 'Comer mazorca de maíz'],
+        ['food', 'medium', 'Roasting marshmallows', 'Asar malvaviscos'],
+        ['food', 'medium', 'Eating with chopsticks', 'Comer con palillos chinos'],
+        ['food', 'medium', 'Making tortillas by hand', 'Hacer tortillas a mano'],
+        ['food', 'medium', 'Frosting a cake', 'Decorar un pastel'],
+        ['food', 'medium', 'Whisking eggs', 'Batir huevos'],
+        ['food', 'medium', 'Eating cotton candy', 'Comer algodón de azúcar'],
+        ['food', 'medium', 'Opening a stubborn jar', 'Abrir un frasco apretado'],
+        ['food', 'medium', 'Making guacamole', 'Hacer guacamole'],
+        ['food', 'hard', 'Carrying a full tray of drinks', 'Cargar una bandeja de bebidas'],
+
+        // --- SPORTS & OUTDOOR (30) ---
+        ['sports', 'easy', 'Swimming', 'Nadar'],
+        ['sports', 'easy', 'Basketball', 'Baloncesto'],
+        ['sports', 'easy', 'Soccer', 'Fútbol'],
+        ['sports', 'easy', 'Baseball', 'Béisbol'],
+        ['sports', 'easy', 'Boxing', 'Boxeo'],
+        ['sports', 'easy', 'Bowling', 'Boliche'],
+        ['sports', 'easy', 'Tennis', 'Tenis'],
+        ['sports', 'easy', 'Golf', 'Golf'],
+        ['sports', 'easy', 'Jumping rope', 'Saltar la cuerda'],
+        ['sports', 'easy', 'Surfing', 'Surfear'],
+        ['sports', 'easy', 'Skiing', 'Esquiar'],
+        ['sports', 'easy', 'Ice skating', 'Patinar sobre hielo'],
+        ['sports', 'easy', 'Weightlifting', 'Levantar pesas'],
+        ['sports', 'easy', 'Karate', 'Karate'],
+        ['sports', 'easy', 'Yoga', 'Hacer yoga'],
+        ['sports', 'easy', 'Volleyball', 'Voleibol'],
+        ['sports', 'easy', 'Ping-pong', 'Ping-pong'],
+        ['sports', 'easy', 'Hula hoop', 'Bailar el hula-hula'],
+        ['sports', 'medium', 'Archery', 'Tiro con arco'],
+        ['sports', 'medium', 'Gymnastics', 'Gimnasia'],
+        ['sports', 'medium', 'Rock climbing', 'Escalar rocas'],
+        ['sports', 'medium', 'Skateboarding', 'Andar en patineta'],
+        ['sports', 'medium', 'Tug of war', 'Jalar la cuerda'],
+        ['sports', 'medium', 'Diving off a diving board', 'Tirarse de un trampolín'],
+        ['sports', 'medium', 'Kayaking', 'Andar en kayak'],
+        ['sports', 'medium', 'Scuba diving', 'Bucear'],
+        ['sports', 'medium', 'Shooting a free throw', 'Lanzar un tiro libre'],
+        ['sports', 'hard', 'Fencing', 'Esgrima'],
+        ['sports', 'hard', 'Hopscotch', 'Jugar a la rayuela'],
+        ['sports', 'hard', 'Relay race handoff', 'Carrera de relevos'],
+
+        // --- JOBS & PERFORMERS (30) ---
+        ['jobs', 'easy', 'Firefighter', 'Bombero'],
+        ['jobs', 'easy', 'Chef', 'Cocinero'],
+        ['jobs', 'easy', 'Doctor', 'Médico'],
+        ['jobs', 'easy', 'Dentist', 'Dentista'],
+        ['jobs', 'easy', 'Police officer', 'Policía'],
+        ['jobs', 'easy', 'Ballet dancer', 'Bailarín de ballet'],
+        ['jobs', 'easy', 'Magician', 'Mago'],
+        ['jobs', 'easy', 'Photographer', 'Fotógrafo'],
+        ['jobs', 'easy', 'Hairdresser', 'Peluquero'],
+        ['jobs', 'easy', 'Teacher', 'Maestro'],
+        ['jobs', 'easy', 'Singer', 'Cantante'],
+        ['jobs', 'easy', 'Painter', 'Pintor'],
+        ['jobs', 'easy', 'Waiter', 'Mesero'],
+        ['jobs', 'easy', 'DJ', 'DJ'],
+        ['jobs', 'easy', 'Circus clown', 'Payaso de circo'],
+        ['jobs', 'easy', 'Baker', 'Panadero'],
+        ['jobs', 'easy', 'Juggler', 'Malabarista'],
+        ['jobs', 'medium', 'Lifeguard', 'Salvavidas'],
+        ['jobs', 'medium', 'Orchestra conductor', 'Director de orquesta'],
+        ['jobs', 'medium', 'Flight attendant', 'Azafata'],
+        ['jobs', 'medium', 'Mechanic', 'Mecánico'],
+        ['jobs', 'medium', 'Carpenter', 'Carpintero'],
+        ['jobs', 'medium', 'Referee', 'Árbitro'],
+        ['jobs', 'medium', 'Veterinarian', 'Veterinario'],
+        ['jobs', 'medium', 'Librarian', 'Bibliotecario'],
+        ['jobs', 'medium', 'Delivery driver', 'Repartidor'],
+        ['jobs', 'hard', 'News anchor', 'Presentador de noticias'],
+        ['jobs', 'hard', 'Sculptor', 'Escultor'],
+        ['jobs', 'hard', 'Tattoo artist', 'Tatuador'],
+        ['jobs', 'hard', 'Auctioneer', 'Subastador'],
+
+        // --- OBJECTS & MACHINES (28) ---
+        ['objects', 'easy', 'Umbrella', 'Paraguas'],
+        ['objects', 'easy', 'Guitar', 'Guitarra'],
+        ['objects', 'easy', 'Piano', 'Piano'],
+        ['objects', 'easy', 'Drums', 'Batería'],
+        ['objects', 'easy', 'Violin', 'Violín'],
+        ['objects', 'easy', 'Trumpet', 'Trompeta'],
+        ['objects', 'easy', 'Camera', 'Cámara fotográfica'],
+        ['objects', 'easy', 'Binoculars', 'Binoculares'],
+        ['objects', 'easy', 'Roller coaster', 'Montaña rusa'],
+        ['objects', 'easy', 'Scissors', 'Tijeras'],
+        ['objects', 'easy', 'Trampoline', 'Cama elástica'],
+        ['objects', 'easy', 'Yo-yo', 'Yo-yo'],
+        ['objects', 'easy', 'Shopping cart', 'Carrito de compras'],
+        ['objects', 'medium', 'Accordion', 'Acordeón'],
+        ['objects', 'medium', 'Elevator', 'Elevador'],
+        ['objects', 'medium', 'Escalator', 'Escalera eléctrica'],
+        ['objects', 'medium', 'Washing machine', 'Lavadora'],
+        ['objects', 'medium', 'Jackhammer', 'Taladro neumático'],
+        ['objects', 'medium', 'Chainsaw', 'Motosierra'],
+        ['objects', 'medium', 'Telescope', 'Telescopio'],
+        ['objects', 'medium', 'Hammock', 'Hamaca'],
+        ['objects', 'medium', 'Selfie stick', 'Palo para selfies'],
+        ['objects', 'medium', 'Slingshot', 'Resortera'],
+        ['objects', 'medium', 'Sewing machine', 'Máquina de coser'],
+        ['objects', 'hard', 'Revolving door', 'Puerta giratoria'],
+        ['objects', 'hard', 'Popcorn machine', 'Máquina de palomitas'],
+        ['objects', 'hard', 'Jetpack', 'Mochila propulsora'],
+        ['objects', 'hard', 'Metal detector', 'Detector de metales'],
+
+        // --- CHARACTERS & FANTASY (28) ---
+        ['characters', 'easy', 'Pirate', 'Pirata'],
+        ['characters', 'easy', 'Astronaut', 'Astronauta'],
+        ['characters', 'easy', 'Robot', 'Robot'],
+        ['characters', 'easy', 'Zombie', 'Zombi'],
+        ['characters', 'easy', 'Superhero', 'Superhéroe'],
+        ['characters', 'easy', 'Cowboy', 'Vaquero'],
+        ['characters', 'easy', 'Ninja', 'Ninja'],
+        ['characters', 'easy', 'Vampire', 'Vampiro'],
+        ['characters', 'easy', 'Ghost', 'Fantasma'],
+        ['characters', 'easy', 'Mermaid', 'Sirena'],
+        ['characters', 'easy', 'Witch on a broom', 'Bruja en escoba'],
+        ['characters', 'easy', 'King or Queen', 'Rey o Reina'],
+        ['characters', 'easy', 'Mummy', 'Momia'],
+        ['characters', 'easy', 'Giant', 'Gigante'],
+        ['characters', 'easy', 'Fairy', 'Hada'],
+        ['characters', 'easy', 'Spider-Man', 'Hombre Araña'],
+        ['characters', 'easy', 'Frankenstein', 'Frankenstein'],
+        ['characters', 'medium', 'Wizard', 'Hechicero'],
+        ['characters', 'medium', 'Werewolf', 'Hombre lobo'],
+        ['characters', 'medium', 'Alien', 'Extraterrestre'],
+        ['characters', 'medium', 'Dragon', 'Dragón'],
+        ['characters', 'medium', 'Caveman', 'Cavernícola'],
+        ['characters', 'medium', 'Knight in armor', 'Caballero con armadura'],
+        ['characters', 'medium', 'Matador', 'Torero'],
+        ['characters', 'medium', 'Sleepwalker', 'Sonámbulo'],
+        ['characters', 'medium', 'Ninja Turtle', 'Tortuga Ninja'],
+        ['characters', 'hard', 'Genie coming out of a lamp', 'Genio saliendo de una lámpara'],
+        ['characters', 'hard', 'Invisible person', 'Persona invisible'],
+
+        // --- FAMILY & FIESTA (28) ---
+        ['fiesta', 'easy', 'Breaking a piñata', 'Romper una piñata'],
+        ['fiesta', 'easy', 'Dancing salsa', 'Bailar salsa'],
+        ['fiesta', 'easy', 'New Year countdown', 'Cuenta regresiva de Año Nuevo'],
+        ['fiesta', 'easy', 'Fireworks', 'Fuegos artificiales'],
+        ['fiesta', 'easy', 'Opening a present', 'Abrir un regalo'],
+        ['fiesta', 'easy', 'Blowing bubbles', 'Hacer burbujas'],
+        ['fiesta', 'easy', 'Singing karaoke', 'Cantar karaoke'],
+        ['fiesta', 'easy', 'Taking a family photo', 'Tomarse una foto familiar'],
+        ['fiesta', 'easy', 'Hide and seek', 'Jugar a las escondidas'],
+        ['fiesta', 'easy', 'Limbo dancing', 'Bailar limbo'],
+        ['fiesta', 'easy', 'Making a toast', 'Hacer un brindis'],
+        ['fiesta', 'easy', 'Popping champagne', 'Destapar champán'],
+        ['fiesta', 'easy', 'Playing maracas', 'Tocar las maracas'],
+        ['fiesta', 'easy', 'Conga line', 'Fila de conga'],
+        ['fiesta', 'easy', 'Throwing confetti', 'Lanzar confeti'],
+        ['fiesta', 'easy', 'Playing cards', 'Jugar a las cartas'],
+        ['fiesta', 'easy', 'Rolling dice', 'Tirar los dados'],
+        ['fiesta', 'easy', 'Flying a kite', 'Volar una cometa'],
+        ['fiesta', 'easy', 'Snowball fight', 'Pelea de bolas de nieve'],
+        ['fiesta', 'easy', 'Building a snowman', 'Hacer un muñeco de nieve'],
+        ['fiesta', 'easy', 'Jumping in puddles', 'Saltar en charcos'],
+        ['fiesta', 'easy', 'Playing air guitar', 'Tocar guitarra imaginaria'],
+        ['fiesta', 'easy', 'Slow dancing', 'Bailar lento'],
+        ['fiesta', 'medium', 'Musical chairs', 'El juego de las sillas'],
+        ['fiesta', 'medium', 'Mariachi band', 'Banda de mariachi'],
+        ['fiesta', 'medium', 'Building a sandcastle', 'Construir un castillo de arena'],
+        ['fiesta', 'medium', 'Riding a carousel', 'Subirse a un carrusel'],
+        ['fiesta', 'medium', 'Doing the wave in a stadium', 'Hacer la ola en el estadio']
+      ];
+
+      const BUILTIN_CARDS = BUILTIN_RAW.map((row, idx) => ({
+        id: 'b_' + idx,
+        cat: row[0],
+        diff: row[1],
+        en: row[2],
+        es: row[3]
+      }));
+
+      const TEAM_COLORS = ['#D84A2A', '#186A6A', '#D99212', '#7A3E65'];
+      const DEFAULT_TEAMS = ['Team Sol', 'Team Luna', 'Team Estrella', 'Team Fuego'];
+
+      /* =====================================================================
+         BILINGUAL UI STRINGS
+         ===================================================================== */
+      const I18N = {
+        subtitle:          { both: 'English & Español · Family Game', en: 'English & Spanish Family Game', es: 'Juego Familiar · Inglés y Español' },
+        modeHeading:       { both: 'Game Mode · Modo de Juego', en: 'Game Mode', es: 'Modo de Juego' },
+        modeTeams:         { both: 'Teams · Equipos', en: 'Teams', es: 'Equipos' },
+        modeFree:          { both: 'Free Play · Libre', en: 'Free Play', es: 'Juego Libre' },
+        howManyTeams:      { both: 'Number of teams · Equipos', en: 'Number of teams', es: 'Número de equipos' },
+        categoriesHeading: { both: 'Categories · Categorías', en: 'Categories', es: 'Categorías' },
+        selectAll:         { both: 'All · Todas', en: 'Select All', es: 'Todas' },
+        selectNone:        { both: 'Clear · Limpiar', en: 'Clear', es: 'Limpiar' },
+        optionsHeading:    { both: 'Round Settings · Ajustes', en: 'Round Settings', es: 'Ajustes de Ronda' },
+        timerLabel:        { both: 'Timer · Tiempo', en: 'Round Timer', es: 'Tiempo por Ronda' },
+        difficultyLabel:   { both: 'Difficulty · Dificultad', en: 'Difficulty', es: 'Dificultad' },
+        diffAll:           { both: 'All', en: 'All', es: 'Todas' },
+        diffEasy:          { both: 'Easy', en: 'Easy', es: 'Fácil' },
+        diffMedium:        { both: 'Med', en: 'Medium', es: 'Medio' },
+        diffHard:          { both: 'Hard', en: 'Hard', es: 'Difícil' },
+        cardLangLabel:     { both: 'Show on Cards · Mostrar en Tarjetas', en: 'Show on Cards', es: 'Mostrar en Tarjetas' },
+        cardBoth:          { both: 'English + Español', en: 'English + Español', es: 'Inglés + Español' },
+        startGame:         { both: 'Start Game · ¡Empezar!', en: 'Start Game', es: '¡Empezar Juego!' },
+        readyGo:           { both: "I'm Ready — Show Word! · ¡Listo!", en: "I'm Ready — Show Word!", es: '¡Listo — Ver Palabra!' },
+        backSetup:         { both: 'Change Settings · Ajustes', en: 'Change Settings', es: 'Cambiar Ajustes' },
+        pausedTitle:       { both: 'Paused · En Pausa', en: 'Paused', es: 'En Pausa' },
+        pausedNote:        { both: 'Word is hidden so nobody can peek. · La palabra está oculta.', en: 'The word is hidden so nobody can peek.', es: 'La palabra está oculta para que nadie mire.' },
+        resume:            { both: 'Resume · Continuar', en: 'Resume', es: 'Continuar' },
+        endRoundNow:       { both: 'End Round · Terminar Ronda', en: 'End Round Early', es: 'Terminar Ronda' },
+        finishRound:       { both: 'Finish Round · Terminar', en: 'Finish Round', es: 'Terminar Ronda' },
+        roundWordsHeading: { both: 'This Round · Esta Ronda', en: 'Cards This Round', es: 'Tarjetas de Esta Ronda' },
+        tapToFix:          { both: 'Tap any card to fix · Toca para corregir', en: 'Tap any card to toggle', es: 'Toca una tarjeta para corregir' },
+        scoreboardHeading: { both: 'Scoreboard · Marcador', en: 'Scoreboard', es: 'Marcador' },
+        endGame:           { both: 'End Game · Terminar', en: 'End Game', es: 'Terminar Juego' },
+        gameOverKicker:    { both: 'GAME OVER · ¡FIN DEL JUEGO!', en: 'GAME OVER', es: '¡FIN DEL JUEGO!' },
+        finalScores:       { both: 'Final Scores · Puntuación Final', en: 'Final Scores', es: 'Puntuación Final' },
+        newGameReshuffle:  { both: 'New Game (Reshuffle) · Nuevo Juego', en: 'New Game (Reshuffle)', es: 'Nuevo Juego (Mezclar)' },
+        playAgainKeep:     { both: 'Play Again (New Words) · Jugar de Nuevo', en: 'Play Again (Unused Words)', es: 'Jugar de Nuevo (Sin Repetir)' },
+        helpTitle:         { both: 'How to Play · Cómo Jugar', en: 'How to Play', es: 'Cómo Jugar' },
+        customTitle:       { both: 'Custom Words · Palabras Propias', en: 'Custom Words', es: 'Palabras Propias' },
+        customEnLabel:     { both: 'English prompt · Palabra en inglés', en: 'English prompt', es: 'Palabra o frase en inglés' },
+        customEsLabel:     { both: 'Spanish prompt · Palabra en español', en: 'Spanish prompt', es: 'Palabra o frase en español' },
+        addWordBtn:        { both: 'Add to Deck · Agregar a la Baraja', en: 'Add to Deck', es: 'Agregar a la Baraja' }
+      };
+
+      const STORAGE_CUSTOM_KEY = 'charadas_bilingual_custom_v1';
+
+      /* =====================================================================
+         APPLICATION STATE
+         ===================================================================== */
+      const state = {
+        uiLang: 'both',       // 'both' | 'en' | 'es'
+        soundOn: true,
+        mode: 'teams',        // 'teams' | 'free'
+        teamCount: 2,
+        teamNames: [...DEFAULT_TEAMS],
+        selectedCats: new Set(CATEGORIES.map(c => c.id).concat(['custom'])),
+        difficulty: 'all',    // 'all' | 'easy' | 'medium' | 'hard'
+        timerSeconds: 60,     // 45 | 60 | 90 | 0 (untimed)
+        cardLang: 'both',     // 'both' | 'en' | 'es'
+
+        customCards: loadCustomCards(),
+        usedIds: new Set(),
+
+        // Live match state
+        teams: [],            // [{ name, color, score }]
+        currentTeamIndex: 0,
+        roundNumber: 1,
+        totalCorrectAllGame: 0,
+
+        // Live round state
+        activeDeck: [],
+        currentCard: null,
+        peekTranslation: false,
+        roundHistory: [],     // [{ card, gotIt: boolean }]
+        timeLeft: 60,
+        timerHandle: null,
+        isPaused: false
+      };
+
+      /* =====================================================================
+         SOUND SYNTHESIS (WEB AUDIO API — ZERO EXTERNAL FILES)
+         ===================================================================== */
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!state.soundOn) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) { /* ignore audio errors */ }
+      }
+
+      const sfx = {
+        correct() {
+          playTone(523.25, 0.12, 'triangle', 0.16, 0);
+          playTone(659.25, 0.12, 'triangle', 0.16, 0.08);
+          playTone(783.99, 0.22, 'triangle', 0.18, 0.16);
+        },
+        skip() {
+          playTone(340, 0.10, 'sine', 0.11, 0);
+          playTone(250, 0.14, 'sine', 0.10, 0.07);
+        },
+        tick(urgent = false) {
+          playTone(urgent ? 920 : 660, 0.06, 'sine', urgent ? 0.14 : 0.07, 0);
+        },
+        start() {
+          playTone(440, 0.10, 'triangle', 0.13, 0);
+          playTone(659.25, 0.18, 'triangle', 0.15, 0.09);
+        },
+        timesUp() {
+          playTone(440, 0.18, 'sawtooth', 0.10, 0);
+          playTone(349.23, 0.18, 'sawtooth', 0.10, 0.18);
+          playTone(261.63, 0.42, 'sawtooth', 0.11, 0.36);
+        },
+        fanfare() {
+          playTone(523.25, 0.14, 'triangle', 0.15, 0);
+          playTone(659.25, 0.14, 'triangle', 0.15, 0.12);
+          playTone(783.99, 0.14, 'triangle', 0.15, 0.24);
+          playTone(1046.5, 0.36, 'triangle', 0.18, 0.36);
+        }
+      };
+
+      /* =====================================================================
+         STORAGE & HELPERS
+         ===================================================================== */
+      function loadCustomCards() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CUSTOM_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(c => c && typeof c.en === 'string' && typeof c.es === 'string');
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveCustomCards() {
+        try {
+          localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(state.customCards));
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      function t(key) {
+        const entry = I18N[key];
+        if (!entry) return key;
+        return entry[state.uiLang] || entry.both;
+      }
+
+      function pickText(en, es) {
+        if (state.uiLang === 'en') return en;
+        if (state.uiLang === 'es') return es;
+        return `${en} · ${es}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function wordCount(str) {
+        const trimmed = str.trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).length;
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      /* =====================================================================
+         DECK FILTERING
+         ===================================================================== */
+      function getAllCards() {
+        return BUILTIN_CARDS.concat(state.customCards);
+      }
+
+      function getFilteredPool() {
+        return getAllCards().filter(card => {
+          if (!state.selectedCats.has(card.cat)) return false;
+          if (state.difficulty !== 'all' && card.cat !== 'custom' && card.diff !== state.difficulty) {
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function getCategoryCount(catId) {
+        return getAllCards().filter(c => {
+          if (c.cat !== catId) return false;
+          if (state.difficulty !== 'all' && catId !== 'custom' && c.diff !== state.difficulty) return false;
+          return true;
+        }).length;
+      }
+
+      function getCategoryInfo(catId) {
+        if (catId === 'custom') {
+          return { id: 'custom', emoji: '✨', en: 'Custom', es: 'Propias' };
+        }
+        return CATEGORIES.find(c => c.id === catId) || { id: catId, emoji: '🎭', en: catId, es: catId };
+      }
+
+      /* =====================================================================
+         RENDERING: SETUP & I18N
+         ===================================================================== */
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function applyI18n() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = t(el.getAttribute('data-i18n'));
+        });
+        renderCategories();
+        updateDeckStatus();
+        renderHelpContent();
+        renderCustomList();
+        if (document.getElementById('screen-handoff').classList.contains('active')) {
+          renderHandoff();
+        } else if (document.getElementById('screen-play').classList.contains('active')) {
+          renderPlayLabels();
+          renderCurrentCard(false);
+        } else if (document.getElementById('screen-summary').classList.contains('active')) {
+          renderRoundSummary();
+        } else if (document.getElementById('screen-final').classList.contains('active')) {
+          renderFinalScreen();
+        }
+      }
+
+      function renderTeamInputs() {
+        const container = document.getElementById('team-inputs');
+        const controls = document.getElementById('team-controls');
+        controls.style.display = state.mode === 'teams' ? 'flex' : 'none';
+        container.innerHTML = '';
+
+        for (let i = 0; i < state.teamCount; i++) {
+          const wrap = document.createElement('div');
+          wrap.className = 'team-input-wrap';
+
+          const dot = document.createElement('span');
+          dot.className = 'team-dot';
+          dot.style.background = TEAM_COLORS[i];
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'team-input';
+          input.id = `team-name-input-${i}`;
+          input.maxLength = 22;
+          input.value = state.teamNames[i] || DEFAULT_TEAMS[i];
+          input.setAttribute('aria-label', `Team ${i + 1} name`);
+          input.addEventListener('input', (e) => {
+            state.teamNames[i] = e.target.value;
+          });
+
+          wrap.appendChild(dot);
+          wrap.appendChild(input);
+          container.appendChild(wrap);
+        }
+      }
+
+      function renderCategories() {
+        const grid = document.getElementById('category-grid');
+        grid.innerHTML = '';
+
+        const list = CATEGORIES.slice();
+        if (state.customCards.length > 0) {
+          list.push({ id: 'custom', emoji: '✨', en: 'Custom', es: 'Propias' });
+        }
+
+        list.forEach(cat => {
+          const count = getCategoryCount(cat.id);
+          const selected = state.selectedCats.has(cat.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-chip' + (selected ? ' selected' : '');
+          btn.id = `cat-chip-${cat.id}`;
+          btn.setAttribute('aria-pressed', String(selected));
+
+          const primary = state.uiLang === 'es' ? cat.es : cat.en;
+          const secondary = state.uiLang === 'both' ? cat.es : '';
+
+          btn.innerHTML = `
+            <span class="cat-chip-left">
+              <span class="cat-emoji" aria-hidden="true">${cat.emoji}</span>
+              <span class="cat-names">
+                <span class="cat-primary">${escapeHtml(primary)}</span>
+                ${secondary ? `<span class="cat-secondary">${escapeHtml(secondary)}</span>` : ''}
+              </span>
+            </span>
+            <span class="cat-count">${count}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            if (state.selectedCats.has(cat.id)) {
+              state.selectedCats.delete(cat.id);
+            } else {
+              state.selectedCats.add(cat.id);
+            }
+            renderCategories();
+            updateDeckStatus();
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function updateDeckStatus() {
+        const pool = getFilteredPool();
+        const unused = pool.filter(c => !state.usedIds.has(c.id)).length;
+        const statusEl = document.getElementById('deck-status');
+        const startBtn = document.getElementById('start-game-btn');
+
+        if (pool.length === 0) {
+          statusEl.innerHTML = escapeHtml(pickText(
+            'Select at least one category to start.',
+            'Selecciona al menos una categoría para empezar.'
+          ));
+          startBtn.disabled = true;
+        } else {
+          const enText = `${pool.length} charades cards ready` + (unused < pool.length ? ` (${unused} fresh)` : '');
+          const esText = `${pool.length} tarjetas listas` + (unused < pool.length ? ` (${unused} nuevas)` : '');
+          statusEl.innerHTML = `<strong>${escapeHtml(pickText(enText, esText))}</strong>`;
+          startBtn.disabled = false;
+        }
+      }
+
+      /* =====================================================================
+         GAME LIFECYCLE
+         ===================================================================== */
+      function startNewMatch(resetUsed = false) {
+        if (resetUsed) state.usedIds.clear();
+        const pool = getFilteredPool();
+        if (pool.length === 0) return;
+
+        if (state.mode === 'teams') {
+          state.teams = [];
+          for (let i = 0; i < state.teamCount; i++) {
+            const cleanName = (state.teamNames[i] || '').trim() || DEFAULT_TEAMS[i];
+            state.teams.push({ name: cleanName, color: TEAM_COLORS[i], score: 0 });
+          }
+        } else {
+          state.teams = [{
+            name: pickText('Family Score', 'Puntuación Familiar'),
+            color: TEAM_COLORS[0],
+            score: 0
+          }];
+        }
+
+        state.currentTeamIndex = 0;
+        state.roundNumber = 1;
+        state.totalCorrectAllGame = 0;
+
+        renderHandoff();
+        showScreen('screen-handoff');
+      }
+
+      function renderHandoff() {
+        const team = state.teams[state.currentTeamIndex];
+        const kicker = document.getElementById('handoff-kicker');
+        const title = document.getElementById('handoff-team-title');
+        const note = document.getElementById('handoff-note');
+        const strip = document.getElementById('handoff-scoreboard');
+
+        kicker.textContent = pickText(`Round ${state.roundNumber}`, `Ronda ${state.roundNumber}`);
+        title.textContent = state.mode === 'teams'
+          ? team.name
+          : pickText('Next Actor Up!', '¡Siguiente Actor!');
+        title.style.color = team.color;
+
+        const timerEn = state.timerSeconds > 0
+          ? `${state.timerSeconds} seconds on the clock`
+          : 'No timer — play at your own pace';
+        const timerEs = state.timerSeconds > 0
+          ? `${state.timerSeconds} segundos en el reloj`
+          : 'Sin reloj — jueguen a su ritmo';
+
+        note.textContent = pickText(
+          `Pass the phone to the actor! Don't let guessers peek. (${timerEn})`,
+          `¡Pasa el teléfono al actor! Que nadie mire la pantalla. (${timerEs})`
+        );
+
+        strip.innerHTML = '';
+        if (state.mode === 'teams') {
+          state.teams.forEach((tm, idx) => {
+            const pill = document.createElement('div');
+            pill.className = 'score-pill' + (idx === state.currentTeamIndex ? ' current-turn' : '');
+            pill.innerHTML = `
+              <span class="team-dot" style="background:${tm.color}"></span>
+              <span>${escapeHtml(tm.name)}</span>
+              <span class="pts">${tm.score}</span>
+            `;
+            strip.appendChild(pill);
+          });
+        } else {
+          const pill = document.createElement('div');
+          pill.className = 'score-pill';
+          pill.innerHTML = `
+            <span class="team-dot" style="background:${team.color}"></span>
+            <span>${escapeHtml(pickText('Total Guessed', 'Total Acertadas'))}</span>
+            <span class="pts">${team.score}</span>
+          `;
+          strip.appendChild(pill);
+        }
+      }
+
+      function buildRoundDeck() {
+        const pool = getFilteredPool();
+        let fresh = pool.filter(c => !state.usedIds.has(c.id));
+        if (fresh.length === 0) {
+          state.usedIds.clear();
+          fresh = pool.slice();
+          showToast(pickText('Deck reshuffled!', '¡Baraja mezclada!'));
+        }
+        state.activeDeck = shuffle(fresh);
+      }
+
+      function drawNextCard() {
+        if (state.activeDeck.length === 0) {
+          const pool = getFilteredPool();
+          const currentId = state.currentCard ? state.currentCard.id : null;
+          state.usedIds.clear();
+          if (currentId) state.usedIds.add(currentId);
+          let refilled = pool.filter(c => c.id !== currentId);
+          if (refilled.length === 0) refilled = pool.slice();
+          state.activeDeck = shuffle(refilled);
+          showToast(pickText('All cards played — deck reshuffled!', '¡Baraja mezclada de nuevo!'));
+        }
+        state.currentCard = state.activeDeck.pop();
+        state.usedIds.add(state.currentCard.id);
+        state.peekTranslation = false;
+        renderCurrentCard(true);
+        updateRemainingLabel();
+      }
+
+      function startRound() {
+        sfx.start();
+        buildRoundDeck();
+        state.roundHistory = [];
+        state.isPaused = false;
+        state.timeLeft = state.timerSeconds;
+
+        const team = state.teams[state.currentTeamIndex];
+        document.getElementById('hud-team-dot').style.background = team.color;
+        document.getElementById('hud-team-name').textContent = team.name;
+        document.getElementById('pause-overlay').classList.remove('visible');
+
+        const finishUntimedBtn = document.getElementById('finish-untimed-btn');
+        finishUntimedBtn.style.display = state.timerSeconds === 0 ? 'inline-block' : 'none';
+
+        renderPlayLabels();
+        updateRoundHudScore();
+        updateTimerUI();
+        drawNextCard();
+        showScreen('screen-play');
+
+        clearInterval(state.timerHandle);
+        if (state.timerSeconds > 0) {
+          let lastWholeSec = state.timeLeft;
+          state.timerHandle = setInterval(() => {
+            if (state.isPaused) return;
+            state.timeLeft = Math.max(0, +(state.timeLeft - 0.1).toFixed(2));
+            const wholeSec = Math.ceil(state.timeLeft);
+            if (wholeSec !== lastWholeSec) {
+              lastWholeSec = wholeSec;
+              if (wholeSec <= 5 && wholeSec > 0) {
+                sfx.tick(true);
+              } else if (wholeSec <= 10 && wholeSec > 5) {
+                sfx.tick(false);
+              }
+            }
+            updateTimerUI();
+            if (state.timeLeft <= 0) {
+              endRound(true);
+            }
+          }, 100);
+        }
+      }
+
+      function renderPlayLabels() {
+        document.getElementById('skip-label').textContent = pickText('Skip', 'Saltar');
+        document.getElementById('skip-sub').textContent = pickText('Next card', 'Otra palabra');
+        document.getElementById('got-it-label').textContent = pickText('Got It!', '¡Acertaron!');
+        document.getElementById('got-it-sub').textContent = pickText('+1 point', '+1 punto');
+      }
+
+      function updateRoundHudScore() {
+        const pts = state.roundHistory.filter(h => h.gotIt).length;
+        document.getElementById('hud-round-score').textContent = `+${pts}`;
+      }
+
+      function updateRemainingLabel() {
+        const pool = getFilteredPool();
+        const left = pool.filter(c => !state.usedIds.has(c.id)).length;
+        document.getElementById('cards-remaining-label').textContent =
+          pickText(`${left} fresh cards left`, `${left} tarjetas nuevas`);
+      }
+
+      function updateTimerUI() {
+        const readout = document.getElementById('timer-readout');
+        const fill = document.getElementById('timer-bar-fill');
+
+        if (state.timerSeconds === 0) {
+          readout.textContent = '∞';
+          readout.className = 'timer-readout';
+          fill.style.width = '100%';
+          fill.className = 'timer-bar-fill';
+          return;
+        }
+
+        readout.textContent = formatTime(state.timeLeft);
+        const pct = Math.max(0, Math.min(100, (state.timeLeft / state.timerSeconds) * 100));
+        fill.style.width = pct + '%';
+
+        if (state.timeLeft <= 5) {
+          readout.className = 'timer-readout urgent';
+          fill.className = 'timer-bar-fill urgent';
+        } else if (state.timeLeft <= 15) {
+          readout.className = 'timer-readout warn';
+          fill.className = 'timer-bar-fill warn';
+        } else {
+          readout.className = 'timer-readout';
+          fill.className = 'timer-bar-fill';
+        }
+      }
+
+      function renderCurrentCard(animate = true) {
+        const card = state.currentCard;
+        if (!card) return;
+
+        const cardEl = document.getElementById('word-card');
+        const metaRow = document.getElementById('card-meta-row');
+        const blocksEl = document.getElementById('word-blocks');
+        const countEl = document.getElementById('word-count-hint');
+
+        const cat = getCategoryInfo(card.cat);
+        const diffLabel = card.diff === 'easy'
+          ? pickText('Easy', 'Fácil')
+          : card.diff === 'hard'
+            ? pickText('Hard', 'Difícil')
+            : pickText('Medium', 'Medio');
+
+        const catLabel = state.uiLang === 'en' ? cat.en
+          : state.uiLang === 'es' ? cat.es
+            : `${cat.en} · ${cat.es}`;
+
+        metaRow.innerHTML = `
+          <span class="card-tag">${cat.emoji} ${escapeHtml(catLabel)}</span>
+          <span class="card-tag"><span class="diff-dot diff-${card.diff}"></span>${escapeHtml(diffLabel)}</span>
+        `;
+
+        const enCount = wordCount(card.en);
+        const esCount = wordCount(card.es);
+        const enCountTxt = `${enCount} ${enCount === 1 ? 'word' : 'words'}`;
+        const esCountTxt = `${esCount} ${esCount === 1 ? 'palabra' : 'palabras'}`;
+
+        if (state.cardLang === 'both') {
+          blocksEl.innerHTML = `
+            <div class="word-lang-block">
+              <span class="lang-label en">English</span>
+              <div class="word-text primary">${escapeHtml(card.en)}</div>
+            </div>
+            <div class="word-divider" aria-hidden="true"></div>
+            <div class="word-lang-block">
+              <span class="lang-label es">Español</span>
+              <div class="word-text secondary">${escapeHtml(card.es)}</div>
+            </div>
+          `;
+          countEl.textContent = `${enCountTxt} · ${esCountTxt}`;
+        } else if (state.cardLang === 'en') {
+          blocksEl.innerHTML = `
+            <div class="word-lang-block">
+              <span class="lang-label en">English</span>
+              <div class="word-text primary">${escapeHtml(card.en)}</div>
+            </div>
+            ${state.peekTranslation ? `
+              <div class="word-divider" aria-hidden="true"></div>
+              <div class="word-lang-block">
+                <span class="lang-label es">Español</span>
+                <div class="word-text secondary">${escapeHtml(card.es)}</div>
+              </div>
+            ` : `
+              <button type="button" class="peek-btn" id="peek-translation-btn">👁 Ver en Español</button>
+            `}
+          `;
+          countEl.textContent = state.peekTranslation ? `${enCountTxt} · ${esCountTxt}` : enCountTxt;
+        } else {
+          blocksEl.innerHTML = `
+            <div class="word-lang-block">
+              <span class="lang-label es">Español</span>
+              <div class="word-text primary">${escapeHtml(card.es)}</div>
+            </div>
+            ${state.peekTranslation ? `
+              <div class="word-divider" aria-hidden="true"></div>
+              <div class="word-lang-block">
+                <span class="lang-label en">English</span>
+                <div class="word-text secondary">${escapeHtml(card.en)}</div>
+              </div>
+            ` : `
+              <button type="button" class="peek-btn" id="peek-translation-btn">👁 Show in English</button>
+            `}
+          `;
+          countEl.textContent = state.peekTranslation ? `${esCountTxt} · ${enCountTxt}` : esCountTxt;
+        }
+
+        const peekBtn = document.getElementById('peek-translation-btn');
+        if (peekBtn) {
+          peekBtn.addEventListener('click', () => {
+            state.peekTranslation = true;
+            renderCurrentCard(false);
+          });
+        }
+
+        if (animate) {
+          cardEl.classList.remove('card-enter');
+          void cardEl.offsetWidth; // trigger reflow for crisp replay
+          cardEl.classList.add('card-enter');
+        }
+      }
+
+      let actionLocked = false;
+      function handleCardAction(gotIt) {
+        if (state.isPaused || actionLocked || !state.currentCard) return;
+        actionLocked = true;
+
+        const cardEl = document.getElementById('word-card');
+        if (gotIt) {
+          sfx.correct();
+          cardEl.classList.add('flash-correct');
+        } else {
+          sfx.skip();
+          cardEl.classList.add('flash-skip');
+        }
+
+        state.roundHistory.push({ card: state.currentCard, gotIt });
+        updateRoundHudScore();
+
+        setTimeout(() => {
+          cardEl.classList.remove('flash-correct', 'flash-skip');
+          actionLocked = false;
+          if (document.getElementById('screen-play').classList.contains('active')) {
+            drawNextCard();
+          }
+        }, 160);
+      }
+
+      function togglePause(forcePause) {
+        const nextState = typeof forcePause === 'boolean' ? forcePause : !state.isPaused;
+        state.isPaused = nextState;
+        document.getElementById('pause-overlay').classList.toggle('visible', state.isPaused);
+        const cardEl = document.getElementById('word-card');
+        cardEl.style.visibility = state.isPaused ? 'hidden' : 'visible';
+        cardEl.setAttribute('aria-hidden', String(state.isPaused));
+      }
+
+      function endRound(byTimer = false) {
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+        state.isPaused = false;
+        const cardEl = document.getElementById('word-card');
+        cardEl.style.visibility = 'visible';
+        cardEl.setAttribute('aria-hidden', 'false');
+
+        if (byTimer) sfx.timesUp();
+
+        // Include the card currently on screen as skipped if the round ran out of time and they didn't score it
+        // (They can tap it on the summary screen to award the point if they guessed it right at the buzzer!)
+        if (state.currentCard) {
+          const alreadyLogged = state.roundHistory.some(h => h.card.id === state.currentCard.id);
+          if (!alreadyLogged) {
+            state.roundHistory.push({ card: state.currentCard, gotIt: false });
+          }
+        }
+
+        const earned = state.roundHistory.filter(h => h.gotIt).length;
+        state.teams[state.currentTeamIndex].score += earned;
+        state.totalCorrectAllGame += earned;
+
+        renderRoundSummary(byTimer);
+        showScreen('screen-summary');
+      }
+
+      function renderRoundSummary(byTimer = false) {
+        const team = state.teams[state.currentTeamIndex];
+        const earned = state.roundHistory.filter(h => h.gotIt).length;
+        const skipped = state.roundHistory.length - earned;
+
+        document.getElementById('summary-kicker').textContent = byTimer
+          ? pickText("TIME'S UP!", '¡SE ACABÓ EL TIEMPO!')
+          : pickText('ROUND COMPLETE!', '¡RONDA TERMINADA!');
+
+        const esGuessedWord = earned === 1 ? 'acertada' : 'acertadas';
+        const esSkippedWord = skipped === 1 ? 'saltada' : 'saltadas';
+        document.getElementById('summary-points').textContent = `+${earned} ${earned === 1 ? 'pt' : 'pts'}`;
+        document.getElementById('summary-sub').textContent =
+          `${team.name} · ` + pickText(
+            `${earned} guessed, ${skipped} skipped`,
+            `${earned} ${esGuessedWord}, ${skipped} ${esSkippedWord}`
+          );
+
+        const reviewList = document.getElementById('review-list');
+        reviewList.innerHTML = '';
+
+        if (state.roundHistory.length === 0) {
+          reviewList.innerHTML = `<div class="panel-meta">${escapeHtml(pickText('No cards played this round.', 'No se jugaron tarjetas en esta ronda.'))}</div>`;
+        } else {
+          state.roundHistory.forEach((item, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'review-item ' + (item.gotIt ? 'correct' : 'skipped');
+            btn.innerHTML = `
+              <span class="review-words">
+                <span class="review-en">${escapeHtml(item.card.en)}</span>
+                <span class="review-es">${escapeHtml(item.card.es)}</span>
+              </span>
+              <span class="review-badge">${item.gotIt ? '✓ +1' : escapeHtml(pickText('Skipped', 'Saltada'))}</span>
+            `;
+            btn.addEventListener('click', () => {
+              const delta = item.gotIt ? -1 : 1;
+              item.gotIt = !item.gotIt;
+              state.teams[state.currentTeamIndex].score += delta;
+              state.totalCorrectAllGame += delta;
+              renderRoundSummary(byTimer);
+            });
+            reviewList.appendChild(btn);
+          });
+        }
+
+        renderStandings('summary-standings');
+
+        const nextBtn = document.getElementById('next-turn-btn');
+        if (state.mode === 'teams') {
+          const nextIdx = (state.currentTeamIndex + 1) % state.teams.length;
+          const nextTeam = state.teams[nextIdx];
+          nextBtn.textContent = pickText(`Next: ${nextTeam.name}`, `Sigue: ${nextTeam.name}`);
+        } else {
+          nextBtn.textContent = pickText('Next Round', 'Siguiente Ronda');
+        }
+      }
+
+      function renderStandings(containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        const sorted = state.teams.slice().sort((a, b) => b.score - a.score);
+        const topScore = sorted[0] ? sorted[0].score : 0;
+
+        sorted.forEach((tm, idx) => {
+          const isLeader = topScore > 0 && tm.score === topScore;
+          const row = document.createElement('div');
+          row.className = 'standing-row' + (isLeader ? ' leader' : '');
+          row.innerHTML = `
+            <span class="standing-left">
+              <span class="standing-rank">${isLeader ? '👑' : (idx + 1)}</span>
+              <span class="team-dot" style="background:${tm.color}"></span>
+              <span>${escapeHtml(tm.name)}</span>
+            </span>
+            <span class="standing-score">${tm.score}</span>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      function advanceTurn() {
+        if (state.mode === 'teams') {
+          state.currentTeamIndex = (state.currentTeamIndex + 1) % state.teams.length;
+          if (state.currentTeamIndex === 0) {
+            state.roundNumber += 1;
+          }
+        } else {
+          state.roundNumber += 1;
+        }
+        renderHandoff();
+        showScreen('screen-handoff');
+      }
+
+      function renderFinalScreen() {
+        const sorted = state.teams.slice().sort((a, b) => b.score - a.score);
+        const topScore = sorted[0] ? sorted[0].score : 0;
+        const winners = sorted.filter(tm => tm.score === topScore);
+        const headline = document.getElementById('winner-headline');
+
+        if (state.mode === 'free') {
+          headline.textContent = `🎉 ${topScore} ${pickText('Points!', '¡Puntos!')}`;
+        } else if (topScore === 0) {
+          headline.textContent = pickText('Great Warmup!', '¡Buen Calentamiento!');
+        } else if (winners.length > 1) {
+          headline.textContent = `🤝 ${pickText("It's a Tie!", '¡Empate!')} (${winners.map(w => w.name).join(' & ')})`;
+        } else {
+          headline.textContent = `🏆 ${winners[0].name}!`;
+        }
+
+        const totalW = state.totalCorrectAllGame;
+        document.getElementById('final-stats-sub').textContent = pickText(
+          `${totalW} total ${totalW === 1 ? 'word' : 'words'} guessed across ${state.roundNumber} round${state.roundNumber === 1 ? '' : 's'}`,
+          `${totalW} ${totalW === 1 ? 'palabra acertada' : 'palabras acertadas'} en ${state.roundNumber} ronda${state.roundNumber === 1 ? '' : 's'}`
+        );
+
+        renderStandings('final-standings');
+      }
+
+      /* =====================================================================
+         CONFETTI CELEBRATION (LIGHTWEIGHT CANVAS BURST)
+         ===================================================================== */
+      function launchConfetti() {
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#D84A2A', '#186A6A', '#E9A825', '#1F7A4C', '#F27D52', '#3FA796'];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.4,
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            p.vy += 0.05;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frames++;
+          if (frames < 130) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* =====================================================================
+         MODALS: HELP GUIDE & CUSTOM WORDS
+         ===================================================================== */
+      function renderHelpContent() {
+        const el = document.getElementById('help-content');
+        const rules = [
+          {
+            title: pickText('1. No talking or sounds!', '1. ¡Sin hablar ni hacer sonidos!'),
+            body: pickText(
+              'Act out the word or phrase using only gestures, body movement, and facial expressions. No lip-syncing or pointing at real objects in the room.',
+              'Actúa la palabra o frase usando solo gestos y movimientos del cuerpo. Sin hablar, sin susurrar y sin señalar objetos reales del cuarto.'
+            )
+          },
+          {
+            title: pickText('2. Guess in English OR Spanish', '2. Adivinen en inglés O español'),
+            body: pickText(
+              'Every card shows both English and Spanish. Your teammates can shout out the answer in either language to score a point!',
+              'Cada tarjeta muestra inglés y español. ¡Tu equipo puede adivinar en cualquiera de los dos idiomas para ganar el punto!'
+            )
+          },
+          {
+            title: pickText('3. Pass the phone between turns', '3. Pasa el teléfono en cada turno'),
+            body: pickText(
+              'Tap "Got It!" for +1 point or "Skip" for a new card. At the end of the round, tap any card in the summary to fix accidental taps.',
+              'Toca "¡Acertaron!" para +1 punto o "Saltar" para cambiar. Al final de la ronda, puedes tocar cualquier tarjeta para corregir errores.'
+            )
+          }
+        ];
+
+        const signals = [
+          { k: pickText('Number of words', 'Número de palabras'), v: pickText('Hold up fingers', 'Levanta dedos') },
+          { k: pickText('Which word', 'Qué palabra'), v: pickText('Hold up fingers again', 'Marca el número') },
+          { k: pickText('Sounds like', 'Suena parecido'), v: pickText('Tug your earlobe', 'Toca tu oreja') },
+          { k: pickText('Close / Keep going!', '¡Cerca / Sigue!'), v: pickText('Roll hands forward', 'Gira las manos') },
+          { k: pickText('Correct word!', '¡Correcto!'), v: pickText('Point to nose & guesser', 'Toca tu nariz y señala') },
+          { k: pickText('Short word (a, the, de)', 'Palabra corta'), v: pickText('Pinch thumb & finger', 'Junta pulgar e índice') }
+        ];
+
+        el.innerHTML = rules.map(r => `
+          <div class="guide-item">
+            <strong>${escapeHtml(r.title)}</strong>
+            <span>${escapeHtml(r.body)}</span>
+          </div>
+        `).join('') + `
+          <div style="margin-top: 4px; font-weight: 800; color: var(--ink); font-size: 0.92rem;">
+            ${escapeHtml(pickText('Classic Hand Signals', 'Señas Clásicas de Charadas'))}
+          </div>
+          <div class="signal-grid">
+            ${signals.map(s => `
+              <div class="signal-card">
+                <strong>${escapeHtml(s.k)}</strong>
+                <span>${escapeHtml(s.v)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderCustomList() {
+        const meta = document.getElementById('custom-count-meta');
+        const list = document.getElementById('custom-list');
+        meta.textContent = pickText(
+          `${state.customCards.length} custom word${state.customCards.length === 1 ? '' : 's'} saved on this device`,
+          `${state.customCards.length} palabra${state.customCards.length === 1 ? '' : 's'} propia${state.customCards.length === 1 ? '' : 's'} guardada${state.customCards.length === 1 ? '' : 's'}`
+        );
+
+        list.innerHTML = '';
+        state.customCards.forEach(card => {
+          const row = document.createElement('div');
+          row.className = 'custom-row';
+          row.innerHTML = `
+            <div>
+              <strong>${escapeHtml(card.en)}</strong>
+              <div style="color: var(--ink-muted); font-size: 0.8rem;">${escapeHtml(card.es)}</div>
+            </div>
+            <button type="button" class="delete-btn" data-del-id="${card.id}">${escapeHtml(pickText('Remove', 'Borrar'))}</button>
+          `;
+          row.querySelector('.delete-btn').addEventListener('click', () => {
+            state.customCards = state.customCards.filter(c => c.id !== card.id);
+            saveCustomCards();
+            renderCustomList();
+            renderCategories();
+            updateDeckStatus();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      /* =====================================================================
+         EVENT WIRING
+         ===================================================================== */
+      function bindEvents() {
+        // UI Language toggle
+        document.querySelectorAll('[data-ui-lang]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.uiLang = btn.getAttribute('data-ui-lang');
+            document.querySelectorAll('[data-ui-lang]').forEach(b => b.classList.toggle('active', b === btn));
+            applyI18n();
+          });
+        });
+
+        // Sound toggle
+        const soundBtn = document.getElementById('sound-toggle-btn');
+        soundBtn.addEventListener('click', () => {
+          state.soundOn = !state.soundOn;
+          soundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+          soundBtn.classList.toggle('muted', !state.soundOn);
+          if (state.soundOn) sfx.tick(false);
+        });
+
+        // Brand click -> back to setup (confirm if mid-round)
+        document.getElementById('brand-home-btn').addEventListener('click', () => {
+          if (document.getElementById('screen-play').classList.contains('active')) {
+            togglePause(true);
+            return;
+          }
+          clearInterval(state.timerHandle);
+          showScreen('screen-setup');
+          updateDeckStatus();
+        });
+
+        // Modals
+        document.getElementById('help-btn').addEventListener('click', () => openModal('help-modal'));
+        document.getElementById('custom-words-btn').addEventListener('click', () => openModal('custom-modal'));
+
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.remove('open');
+          });
+        });
+
+        // Custom word form
+        document.getElementById('custom-word-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const enInput = document.getElementById('custom-en');
+          const esInput = document.getElementById('custom-es');
+          const en = enInput.value.trim();
+          const es = esInput.value.trim();
+          if (!en || !es) return;
+
+          state.customCards.unshift({
+            id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            cat: 'custom',
+            diff: 'easy',
+            en,
+            es
+          });
+          state.selectedCats.add('custom');
+          saveCustomCards();
+          enInput.value = '';
+          esInput.value = '';
+          renderCustomList();
+          renderCategories();
+          updateDeckStatus();
+          showToast(pickText('Custom card added!', '¡Tarjeta agregada!'));
+        });
+
+        // Game mode
+        document.querySelectorAll('[data-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode = btn.getAttribute('data-mode');
+            document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
+            renderTeamInputs();
+          });
+        });
+
+        // Team count
+        document.querySelectorAll('[data-team-count]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.teamCount = Number(btn.getAttribute('data-team-count'));
+            document.querySelectorAll('[data-team-count]').forEach(b => b.classList.toggle('active', b === btn));
+            renderTeamInputs();
+          });
+        });
+
+        // Category select all / clear
+        document.getElementById('cat-select-all').addEventListener('click', () => {
+          CATEGORIES.forEach(c => state.selectedCats.add(c.id));
+          if (state.customCards.length > 0) state.selectedCats.add('custom');
+          renderCategories();
+          updateDeckStatus();
+        });
+
+        document.getElementById('cat-select-none').addEventListener('click', () => {
+          state.selectedCats.clear();
+          renderCategories();
+          updateDeckStatus();
+        });
+
+        // Timer
+        document.querySelectorAll('[data-timer]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.timerSeconds = Number(btn.getAttribute('data-timer'));
+            document.querySelectorAll('[data-timer]').forEach(b => b.classList.toggle('active', b === btn));
+          });
+        });
+
+        // Difficulty
+        document.querySelectorAll('[data-diff]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.difficulty = btn.getAttribute('data-diff');
+            document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b === btn));
+            renderCategories();
+            updateDeckStatus();
+          });
+        });
+
+        // Card display language
+        document.querySelectorAll('[data-card-lang]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.cardLang = btn.getAttribute('data-card-lang');
+            document.querySelectorAll('[data-card-lang]').forEach(b => b.classList.toggle('active', b === btn));
+          });
+        });
+
+        // Start game
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+          getAudioCtx();
+          startNewMatch(false);
+        });
+
+        // Handoff actions
+        document.getElementById('ready-go-btn').addEventListener('click', startRound);
+        document.getElementById('handoff-back-btn').addEventListener('click', () => {
+          showScreen('screen-setup');
+          updateDeckStatus();
+        });
+
+        // Play actions
+        document.getElementById('got-it-btn').addEventListener('click', () => handleCardAction(true));
+        document.getElementById('skip-btn').addEventListener('click', () => handleCardAction(false));
+        document.getElementById('pause-btn').addEventListener('click', () => togglePause(true));
+        document.getElementById('resume-btn').addEventListener('click', () => togglePause(false));
+        document.getElementById('end-round-early-btn').addEventListener('click', () => endRound(false));
+        document.getElementById('finish-untimed-btn').addEventListener('click', () => endRound(false));
+
+        // Summary actions
+        document.getElementById('next-turn-btn').addEventListener('click', advanceTurn);
+        document.getElementById('finish-game-btn').addEventListener('click', () => {
+          sfx.fanfare();
+          renderFinalScreen();
+          showScreen('screen-final');
+          launchConfetti();
+        });
+
+        // Final actions
+        document.getElementById('play-again-keep-btn').addEventListener('click', () => {
+          showScreen('screen-setup');
+          updateDeckStatus();
+        });
+        document.getElementById('new-game-reshuffle-btn').addEventListener('click', () => {
+          state.usedIds.clear();
+          showScreen('screen-setup');
+          updateDeckStatus();
+          showToast(pickText('Deck reshuffled!', '¡Baraja mezclada!'));
+        });
+
+        // Keyboard shortcuts for desktop/tablet play
+        document.addEventListener('keydown', (e) => {
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+            return;
+          }
+          if (!document.getElementById('screen-play').classList.contains('active')) return;
+          if (e.code === 'KeyP') {
+            e.preventDefault();
+            togglePause();
+          } else if (!state.isPaused && (e.code === 'Space' || e.code === 'Enter')) {
+            e.preventDefault();
+            handleCardAction(true);
+          } else if (!state.isPaused && (e.code === 'KeyS' || e.code === 'ArrowRight')) {
+            e.preventDefault();
+            handleCardAction(false);
+          }
+        });
+      }
+
+      /* =====================================================================
+         INIT
+         ===================================================================== */
+      renderTeamInputs();
+      applyI18n();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
