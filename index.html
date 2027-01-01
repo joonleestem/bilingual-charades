@@ -1407,6 +1407,168 @@
       z-index: 70;
     }
 
+    /* Team Score Adjusters */
+    .standing-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-adj-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1;
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+
+    .score-adj-btn:hover {
+      background: var(--bg-warm);
+      color: var(--ink);
+    }
+
+    .score-adj-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Share / QR Panel & Modal */
+    .qr-share-panel {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qr-thumb-btn {
+      width: 108px;
+      height: 108px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .qr-thumb-btn:hover {
+      transform: scale(1.03);
+      border-color: var(--teal);
+    }
+
+    .qr-thumb-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-share-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .qr-share-info p {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .qr-share-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .qr-mini-btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: background 0.15s ease;
+    }
+
+    .qr-mini-btn:hover {
+      background: var(--bg-warm);
+    }
+
+    .qr-mini-btn.primary-tint {
+      background: var(--teal-soft);
+      border-color: rgba(24, 106, 106, 0.35);
+      color: var(--teal-dark);
+    }
+
+    .qr-modal-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .qr-large-frame {
+      width: min(260px, 72vw);
+      height: min(260px, 72vw);
+      background: #FFFFFF;
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-large-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-url-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      word-break: break-all;
+      text-decoration: none;
+    }
+
+    .qr-url-pill:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .qr-share-panel {
+        flex-direction: column;
+        text-align: center;
+      }
+      .qr-share-actions {
+        justify-content: center;
+      }
+    }
+
     @media (max-width: 440px) {
       .app-shell {
         padding: 12px 12px 22px;
@@ -1445,6 +1607,14 @@
         </div>
         <button type="button" class="icon-btn" id="sound-toggle-btn" title="Toggle Sound / Sonido" aria-label="Toggle sound">🔊</button>
         <button type="button" class="icon-btn" id="custom-words-btn" title="Custom Words / Palabras Propias" aria-label="Custom words">+</button>
+        <button type="button" class="icon-btn" id="qr-btn" title="Share QR Code / Compartir QR" aria-label="Share QR code">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>
+          </svg>
+        </button>
         <button type="button" class="icon-btn" id="help-btn" title="How to Play / Cómo Jugar" aria-label="How to play">?</button>
       </div>
     </header>
@@ -1469,6 +1639,8 @@
                 <button type="button" class="mini-pill active" data-team-count="2">2</button>
                 <button type="button" class="mini-pill" data-team-count="3">3</button>
                 <button type="button" class="mini-pill" data-team-count="4">4</button>
+                <button type="button" class="mini-pill" data-team-count="5">5</button>
+                <button type="button" class="mini-pill" data-team-count="6">6</button>
               </div>
             </div>
             <div class="team-inputs" id="team-inputs"></div>
@@ -1532,6 +1704,19 @@
             Start Game · ¡Empezar!
           </button>
         </div>
+
+        <!-- Share / QR Code Panel -->
+        <section class="qr-share-panel" aria-labelledby="share-qr-heading">
+          <button type="button" class="qr-thumb-btn" id="setup-qr-slot" title="Enlarge QR Code / Agrandar QR" aria-label="Enlarge QR code"></button>
+          <div class="qr-share-info">
+            <h2 class="panel-title" id="share-qr-heading" data-i18n="shareHeading">Share &amp; Play · Compartir</h2>
+            <p data-i18n="shareDesc">Scan with any phone camera to open ¡Charadas! on another device. · Escanea con tu cámara para abrir en otro teléfono.</p>
+            <div class="qr-share-actions">
+              <button type="button" class="qr-mini-btn primary-tint" id="enlarge-qr-btn" data-i18n="enlargeQr">Enlarge QR · Agrandar</button>
+              <button type="button" class="qr-mini-btn" id="copy-link-btn" data-i18n="copyLink">Copy Link · Copiar</button>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
 
@@ -1700,6 +1885,28 @@
       </form>
       <div class="panel-meta" id="custom-count-meta"></div>
       <div class="custom-list" id="custom-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SHARE QR CODE -->
+  <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="qr-modal-title" data-i18n="qrModalTitle">Scan to Play · Escanea para Jugar</h2>
+        <button type="button" class="icon-btn" data-close-modal="qr-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="qr-modal-box">
+        <div class="qr-large-frame" id="modal-qr-slot"></div>
+        <p style="font-size: 0.9rem; color: var(--ink-muted);" data-i18n="qrModalHint">
+          Point any phone camera at this code to open ¡Charadas! · Apunta la cámara para abrir ¡Charadas!
+        </p>
+        <a class="qr-url-pill" id="qr-url-link" href="https://joonleestem.github.io/bilingual-charades/" target="_blank" rel="noopener noreferrer">
+          https://joonleestem.github.io/bilingual-charades/
+        </a>
+        <button type="button" class="btn-primary" id="modal-copy-link-btn" style="width: 100%; padding: 13px 20px; font-size: 0.95rem;" data-i18n="copyLink">
+          Copy Link · Copiar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1991,8 +2198,12 @@
         es: row[3]
       }));
 
-      const TEAM_COLORS = ['#D84A2A', '#186A6A', '#D99212', '#7A3E65'];
-      const DEFAULT_TEAMS = ['Team Sol', 'Team Luna', 'Team Estrella', 'Team Fuego'];
+      const TEAM_COLORS = ['#D84A2A', '#186A6A', '#D99212', '#7A3E65', '#2E6FA3', '#1F7A4C'];
+      const DEFAULT_TEAMS = ['Team Sol', 'Team Luna', 'Team Estrella', 'Team Fuego', 'Team Olas', 'Team Brisa'];
+
+      const APP_URL = 'https://joonleestem.github.io/bilingual-charades/';
+      // Verified QR code (Level M, 33x33 modules + 4-module quiet zone) for APP_URL
+      const QR_PATH_D = 'M4,4h7v1h-7zM13,4h4v1h-4zM22,4h4v1h-4zM27,4h1v1h-1zM30,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM16,5h1v1h-1zM19,5h2v1h-2zM22,5h1v1h-1zM24,5h2v1h-2zM28,5h1v1h-1zM30,5h1v1h-1zM36,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM12,6h3v1h-3zM18,6h1v1h-1zM20,6h1v1h-1zM23,6h4v1h-4zM30,6h1v1h-1zM32,6h3v1h-3zM36,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM12,7h2v1h-2zM15,7h1v1h-1zM22,7h1v1h-1zM26,7h3v1h-3zM30,7h1v1h-1zM32,7h3v1h-3zM36,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h2v1h-2zM17,8h5v1h-5zM24,8h2v1h-2zM27,8h1v1h-1zM30,8h1v1h-1zM32,8h3v1h-3zM36,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM12,9h3v1h-3zM17,9h2v1h-2zM22,9h2v1h-2zM25,9h2v1h-2zM28,9h1v1h-1zM30,9h1v1h-1zM36,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM30,10h7v1h-7zM12,11h3v1h-3zM18,11h1v1h-1zM20,11h1v1h-1zM23,11h6v1h-6zM4,12h1v1h-1zM6,12h5v1h-5zM13,12h2v1h-2zM17,12h2v1h-2zM21,12h1v1h-1zM23,12h1v1h-1zM26,12h1v1h-1zM28,12h1v1h-1zM30,12h5v1h-5zM4,13h1v1h-1zM6,13h2v1h-2zM9,13h1v1h-1zM11,13h1v1h-1zM14,13h2v1h-2zM17,13h1v1h-1zM20,13h2v1h-2zM23,13h3v1h-3zM27,13h1v1h-1zM30,13h2v1h-2zM33,13h2v1h-2zM36,13h1v1h-1zM5,14h1v1h-1zM10,14h1v1h-1zM12,14h3v1h-3zM17,14h5v1h-5zM25,14h2v1h-2zM28,14h3v1h-3zM32,14h1v1h-1zM34,14h2v1h-2zM4,15h2v1h-2zM7,15h2v1h-2zM11,15h1v1h-1zM15,15h3v1h-3zM19,15h1v1h-1zM21,15h5v1h-5zM27,15h1v1h-1zM32,15h3v1h-3zM4,16h1v1h-1zM9,16h3v1h-3zM14,16h1v1h-1zM18,16h1v1h-1zM20,16h1v1h-1zM23,16h2v1h-2zM26,16h2v1h-2zM31,16h3v1h-3zM35,16h2v1h-2zM5,17h1v1h-1zM7,17h3v1h-3zM12,17h2v1h-2zM17,17h1v1h-1zM19,17h1v1h-1zM22,17h1v1h-1zM25,17h1v1h-1zM27,17h1v1h-1zM30,17h1v1h-1zM35,17h2v1h-2zM4,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM15,18h6v1h-6zM24,18h3v1h-3zM29,18h2v1h-2zM33,18h3v1h-3zM5,19h2v1h-2zM14,19h1v1h-1zM16,19h1v1h-1zM19,19h1v1h-1zM22,19h1v1h-1zM25,19h2v1h-2zM28,19h4v1h-4zM33,19h2v1h-2zM5,20h4v1h-4zM10,20h1v1h-1zM12,20h2v1h-2zM18,20h2v1h-2zM21,20h1v1h-1zM26,20h1v1h-1zM28,20h2v1h-2zM31,20h2v1h-2zM36,20h1v1h-1zM5,21h2v1h-2zM9,21h1v1h-1zM11,21h1v1h-1zM16,21h3v1h-3zM20,21h1v1h-1zM22,21h2v1h-2zM25,21h3v1h-3zM30,21h2v1h-2zM33,21h2v1h-2zM36,21h1v1h-1zM4,22h1v1h-1zM6,22h1v1h-1zM9,22h2v1h-2zM16,22h4v1h-4zM22,22h1v1h-1zM24,22h3v1h-3zM29,22h4v1h-4zM34,22h2v1h-2zM4,23h2v1h-2zM11,23h1v1h-1zM14,23h3v1h-3zM20,23h1v1h-1zM24,23h4v1h-4zM29,23h1v1h-1zM31,23h5v1h-5zM4,24h2v1h-2zM7,24h8v1h-8zM22,24h2v1h-2zM26,24h4v1h-4zM31,24h3v1h-3zM36,24h1v1h-1zM4,25h4v1h-4zM12,25h4v1h-4zM17,25h5v1h-5zM24,25h4v1h-4zM30,25h1v1h-1zM33,25h1v1h-1zM36,25h1v1h-1zM4,26h1v1h-1zM6,26h5v1h-5zM12,26h4v1h-4zM17,26h1v1h-1zM22,26h2v1h-2zM28,26h1v1h-1zM30,26h1v1h-1zM35,26h1v1h-1zM4,27h1v1h-1zM6,27h1v1h-1zM9,27h1v1h-1zM12,27h1v1h-1zM14,27h2v1h-2zM17,27h2v1h-2zM20,27h1v1h-1zM22,27h5v1h-5zM28,27h1v1h-1zM30,27h1v1h-1zM33,27h3v1h-3zM4,28h1v1h-1zM6,28h1v1h-1zM8,28h3v1h-3zM12,28h1v1h-1zM16,28h3v1h-3zM21,28h1v1h-1zM23,28h1v1h-1zM26,28h7v1h-7zM12,29h5v1h-5zM21,29h1v1h-1zM23,29h4v1h-4zM28,29h1v1h-1zM32,29h1v1h-1zM34,29h1v1h-1zM36,29h1v1h-1zM4,30h7v1h-7zM13,30h2v1h-2zM16,30h1v1h-1zM18,30h2v1h-2zM21,30h1v1h-1zM24,30h1v1h-1zM27,30h2v1h-2zM30,30h1v1h-1zM32,30h1v1h-1zM34,30h2v1h-2zM4,31h1v1h-1zM10,31h1v1h-1zM12,31h3v1h-3zM17,31h1v1h-1zM21,31h2v1h-2zM24,31h5v1h-5zM32,31h3v1h-3zM36,31h1v1h-1zM4,32h1v1h-1zM6,32h3v1h-3zM10,32h1v1h-1zM12,32h4v1h-4zM17,32h1v1h-1zM19,32h2v1h-2zM28,32h6v1h-6zM4,33h1v1h-1zM6,33h3v1h-3zM10,33h1v1h-1zM12,33h2v1h-2zM16,33h1v1h-1zM18,33h2v1h-2zM22,33h1v1h-1zM25,33h1v1h-1zM27,33h1v1h-1zM29,33h1v1h-1zM32,33h5v1h-5zM4,34h1v1h-1zM6,34h3v1h-3zM10,34h1v1h-1zM12,34h1v1h-1zM17,34h1v1h-1zM19,34h2v1h-2zM24,34h4v1h-4zM30,34h2v1h-2zM33,34h1v1h-1zM4,35h1v1h-1zM10,35h1v1h-1zM13,35h3v1h-3zM17,35h1v1h-1zM19,35h1v1h-1zM23,35h3v1h-3zM32,35h3v1h-3zM4,36h7v1h-7zM12,36h2v1h-2zM15,36h2v1h-2zM19,36h1v1h-1zM21,36h1v1h-1zM23,36h1v1h-1zM26,36h6v1h-6zM33,36h1v1h-1zM35,36h1v1h-1z';
 
       /* =====================================================================
          BILINGUAL UI STRINGS
@@ -2035,7 +2246,13 @@
         customTitle:       { both: 'Custom Words · Palabras Propias', en: 'Custom Words', es: 'Palabras Propias' },
         customEnLabel:     { both: 'English prompt · Palabra en inglés', en: 'English prompt', es: 'Palabra o frase en inglés' },
         customEsLabel:     { both: 'Spanish prompt · Palabra en español', en: 'Spanish prompt', es: 'Palabra o frase en español' },
-        addWordBtn:        { both: 'Add to Deck · Agregar a la Baraja', en: 'Add to Deck', es: 'Agregar a la Baraja' }
+        addWordBtn:        { both: 'Add to Deck · Agregar a la Baraja', en: 'Add to Deck', es: 'Agregar a la Baraja' },
+        shareHeading:      { both: 'Share & Play · Compartir', en: 'Share & Play Together', es: 'Compartir con la Familia' },
+        shareDesc:         { both: 'Scan with any phone camera to open ¡Charadas! · Escanea para abrir en otro teléfono.', en: 'Scan with any phone camera to open ¡Charadas! on another device.', es: 'Escanea con la cámara de cualquier teléfono para abrir ¡Charadas!' },
+        enlargeQr:         { both: 'Enlarge QR · Agrandar', en: 'Enlarge QR', es: 'Agrandar QR' },
+        copyLink:          { both: 'Copy Link · Copiar', en: 'Copy Link', es: 'Copiar Enlace' },
+        qrModalTitle:      { both: 'Scan to Play · Escanea para Jugar', en: 'Scan to Play', es: 'Escanea para Jugar' },
+        qrModalHint:       { both: 'Point any phone camera at this code to open ¡Charadas! · Apunta tu cámara para abrir.', en: 'Point any phone camera at this code to open ¡Charadas! on your device.', es: 'Apunta la cámara de cualquier teléfono a este código para abrir ¡Charadas!' }
       };
 
       const STORAGE_CUSTOM_KEY = 'charadas_bilingual_custom_v1';
@@ -2774,7 +2991,7 @@
           });
         }
 
-        renderStandings('summary-standings');
+        renderStandings('summary-standings', true);
 
         const nextBtn = document.getElementById('next-turn-btn');
         if (state.mode === 'teams') {
@@ -2786,26 +3003,81 @@
         }
       }
 
-      function renderStandings(containerId) {
+      function renderStandings(containerId, editable = false) {
         const container = document.getElementById(containerId);
         container.innerHTML = '';
-        const sorted = state.teams.slice().sort((a, b) => b.score - a.score);
-        const topScore = sorted[0] ? sorted[0].score : 0;
+        const indexed = state.teams.map((tm, origIdx) => ({ tm, origIdx }));
+        indexed.sort((a, b) => b.tm.score - a.tm.score);
+        const topScore = indexed[0] ? indexed[0].tm.score : 0;
 
-        sorted.forEach((tm, idx) => {
+        indexed.forEach(({ tm, origIdx }, idx) => {
           const isLeader = topScore > 0 && tm.score === topScore;
           const row = document.createElement('div');
           row.className = 'standing-row' + (isLeader ? ' leader' : '');
+
+          const adjustHtml = editable ? `
+            <button type="button" class="score-adj-btn" data-adj="-1" aria-label="Subtract 1 point from ${escapeHtml(tm.name)}">−</button>
+            <span class="standing-score">${tm.score}</span>
+            <button type="button" class="score-adj-btn" data-adj="1" aria-label="Add 1 point to ${escapeHtml(tm.name)}">+</button>
+          ` : `<span class="standing-score">${tm.score}</span>`;
+
           row.innerHTML = `
             <span class="standing-left">
               <span class="standing-rank">${isLeader ? '👑' : (idx + 1)}</span>
               <span class="team-dot" style="background:${tm.color}"></span>
               <span>${escapeHtml(tm.name)}</span>
             </span>
-            <span class="standing-score">${tm.score}</span>
+            <span class="standing-right">${adjustHtml}</span>
           `;
+
+          if (editable) {
+            row.querySelectorAll('.score-adj-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const delta = Number(btn.getAttribute('data-adj'));
+                const nextScore = Math.max(0, state.teams[origIdx].score + delta);
+                const applied = nextScore - state.teams[origIdx].score;
+                if (applied !== 0) {
+                  state.teams[origIdx].score = nextScore;
+                  state.totalCorrectAllGame = Math.max(0, state.totalCorrectAllGame + applied);
+                  renderStandings(containerId, true);
+                }
+              });
+            });
+          }
+
           container.appendChild(row);
         });
+      }
+
+      function renderQrCodes() {
+        const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" role="img" aria-label="QR code for ${APP_URL}"><rect width="41" height="41" fill="#FFFFFF" rx="2"/><path fill="#1D1B18" d="${QR_PATH_D}"/></svg>`;
+        const setupSlot = document.getElementById('setup-qr-slot');
+        const modalSlot = document.getElementById('modal-qr-slot');
+        if (setupSlot) setupSlot.innerHTML = svgMarkup;
+        if (modalSlot) modalSlot.innerHTML = svgMarkup;
+      }
+
+      async function copyAppLink() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(APP_URL);
+            showToast(pickText('Link copied!', '¡Enlace copiado!'));
+            return;
+          }
+        } catch (e) { /* fallback below */ }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = APP_URL;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(pickText('Link copied!', '¡Enlace copiado!'));
+        } catch (e) {
+          showToast(APP_URL);
+        }
       }
 
       function advanceTurn() {
@@ -3026,6 +3298,11 @@
         // Modals
         document.getElementById('help-btn').addEventListener('click', () => openModal('help-modal'));
         document.getElementById('custom-words-btn').addEventListener('click', () => openModal('custom-modal'));
+        document.getElementById('qr-btn').addEventListener('click', () => openModal('qr-modal'));
+        document.getElementById('setup-qr-slot').addEventListener('click', () => openModal('qr-modal'));
+        document.getElementById('enlarge-qr-btn').addEventListener('click', () => openModal('qr-modal'));
+        document.getElementById('copy-link-btn').addEventListener('click', copyAppLink);
+        document.getElementById('modal-copy-link-btn').addEventListener('click', copyAppLink);
 
         document.querySelectorAll('[data-close-modal]').forEach(btn => {
           btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
@@ -3187,6 +3464,7 @@
          INIT
          ===================================================================== */
       renderTeamInputs();
+      renderQrCodes();
       applyI18n();
       bindEvents();
     })();
